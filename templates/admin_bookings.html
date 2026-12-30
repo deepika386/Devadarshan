@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import status_pill %}
+{% block title %}Booking management{% endblock %}
+{% block content %}
+<div class="container page-head">
+  <div class="row between"><h1>Booking management</h1><a class="btn btn-ghost" href="{{ url_for('admin_dashboard') }}">Admin dashboard</a></div>
+  <p>Every booking in the database. Search by booking ID, devotee name or darshan date, and open a booking to see its payment, QR ticket and history.</p>
+</div>
+<div class="container section" style="padding-top:.5rem">
+  <form method="get" class="card bk-filter">
+    <label>Search<input type="search" name="q" value="{{ q }}" placeholder="Booking ID, name, email or transaction ID"></label>
+    <label>Darshan date<input type="date" name="date" value="{{ day }}"></label>
+    <label>Status<select name="status">{% for v, l in statuses %}<option value="{{ v }}" {{ 'selected' if v == status }}>{{ l }}</option>{% endfor %}</select></label>
+    <label>Records<select name="source">{% for v, l in sources %}<option value="{{ v }}" {{ 'selected' if v == source }}>{{ l }}</option>{% endfor %}</select></label>
+    <div class="row"><button class="btn" type="submit">Search</button><a class="btn btn-ghost" href="{{ url_for('admin_bookings') }}">Clear</a></div>
+  </form>
+  <p class="small muted" style="margin:.8rem 0">{{ total }} booking{{ 's' if total != 1 }} found{% if args %} (filtered){% endif %}. Page {{ page }} of {{ pages }}.
+    Completed means the group has left the temple. Rows marked DEMO belong to seeded demonstration accounts.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Devotee</th><th>Darshan slot</th><th>People</th><th>Status</th><th>Payment</th><th>Transaction</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+    <tr><td>#{{ r.id }}</td>
+      <td>{{ r.name }}{% if r.is_demo %} <span class="src-tag demo-tag">DEMO</span>{% endif %}<br><span class="small muted">{{ r.email }}</span></td>
+      <td>{{ r.slot_date|fmt_short_date }}<br><span class="small">{{ r.start_time|fmt_time }} to {{ r.end_time|fmt_time }}</span></td>
+      <td>{{ r.visitors }}{% if r.annaprasadam %}<br><span class="small muted">+ Annaprasadam</span>{% endif %}</td>
+      <td><span class="pill pill-{{ r.shown }}">{{ labels.get(r.shown, r.shown) }}</span>{% if r.checked_in_at %}<br><span class="small muted">checked in</span>{% endif %}</td>
+      <td>{% if r.pay_status %}<span class="pill pill-{{ r.pay_status }}">{{ 'refunded (demo)' if r.pay_status == 'refunded_demo' else r.pay_status }}</span><br><span class="small muted">Rs {{ r.amount_inr }}</span>{% else %}<span class="muted">none</span>{% endif %}</td>
+      <td class="small">{{ r.txn_ref or '-' }}</td>
+      <td><a class="btn btn-sm btn-ghost" href="{{ url_for('admin_booking_detail', booking_id=r.id) }}">View</a></td></tr>
+    {% else %}<tr><td colspan="8" class="muted">No bookings match.</td></tr>{% endfor %}
+    </tbody></table></div>
+  {% if pages > 1 %}
+  <div class="row bk-pager" style="margin-top:1rem">
+    {% if page > 1 %}<a class="btn btn-sm btn-ghost" href="{{ url_for('admin_bookings', page=page-1, **args) }}">Previous</a>{% endif %}
+    <span class="small">Page {{ page }} of {{ pages }}</span>
+    {% if page < pages %}<a class="btn btn-sm btn-ghost" href="{{ url_for('admin_bookings', page=page+1, **args) }}">Next</a>{% endif %}
+  </div>{% endif %}
+</div>
+{% endblock %}

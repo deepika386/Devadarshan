@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Notification settings{% endblock %}
+{% block content %}
+<div class="container page-head">
+  <div class="row between"><h1>Notifications</h1><a class="btn btn-ghost" href="{{ url_for('admin_dashboard') }}">Admin dashboard</a></div>
+  <p>In-app notifications always work. SMS and email are optional and are sent <strong>only</strong> when a provider is configured. Anything that was not sent is recorded as not sent.</p>
+</div>
+<div class="container section" style="padding-top:.5rem">
+  <h2>Channels</h2>
+  <div class="grid g3">
+    <div class="card"><h3>In-app</h3><p><span class="pill pill-success">Always on</span></p><p class="small muted" style="margin:0">Needs no provider. Shown under the bell and on the Notifications page.</p></div>
+    {% for ch in ['sms','email'] %}
+    <div class="card"><h3>{{ prov[ch].label }}</h3>
+      <p><span class="pill {{ 'pill-success' if prov[ch].configured else 'pill-cancelled' }}">{{ 'Provider configured' if prov[ch].configured else 'No provider configured' }}</span>
+         {% if prov[ch].configured %}<span class="pill {{ 'pill-success' if cfg[ch ~ '_enabled'] else 'pill-cancelled' }}">{{ 'Switched on' if cfg[ch ~ '_enabled'] else 'Switched off' }}</span>{% endif %}</p>
+      <p class="small muted" style="margin:0">{% if prov[ch].configured %}Counts so far: {% for k, v in summary[ch].items() %}{{ v }} {{ delivery_text[k] }}{{ ', ' if not loop.last }}{% else %}none yet{% endfor %}.
+        {% else %}Nothing is sent. To enable, set <code>{{ prov[ch].needs }}</code> in the server environment (see README).{% endif %}</p></div>
+    {% endfor %}
+  </div>
+
+  <div class="grid g2" style="margin-top:2rem">
+    <form class="card" method="post" action="{{ url_for('notifications_settings') }}">
+      <h2>Settings</h2><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="check"><input type="checkbox" name="sms_enabled" value="1" {{ 'checked' if cfg.sms_enabled }}> Send SMS when an SMS provider is configured</label>
+      <label class="check"><input type="checkbox" name="email_enabled" value="1" {{ 'checked' if cfg.email_enabled }}> Send email when an email provider is configured</label>
+      <div class="field" style="margin-top:.8rem"><label for="rm">Slot reminder, minutes before the slot starts</label><input id="rm" type="text" inputmode="numeric" name="reminder_minutes" value="{{ cfg.reminder_minutes }}"></div>
+      <div class="field"><label for="mg">Estimated minutes per group in the queue (for waiting-time estimates)</label><input id="mg" type="text" inputmode="numeric" name="minutes_per_group" value="{{ cfg.minutes_per_group }}"></div>
+      <button class="btn" type="submit">Save settings</button>
+    </form>
+    <form class="card" method="post" action="{{ url_for('notifications_announce') }}">
+      <h2>Send a schedule-change or delay alert</h2><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <p class="small muted">Goes to devotees with a confirmed booking on that date who have not entered yet. (Entry delay, slow and pause set on the Zones page also alert devotees automatically.)</p>
+      <div class="grid g2">
+        <div class="field"><label for="ak">Type</label><select id="ak" name="kind">{% for k, v in kinds.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="ad">Date</label><select id="ad" name="slot_date">{% for d in days %}<option value="{{ d }}">{{ d|fmt_short_date }}</option>{% endfor %}</select></div>
+      </div>
+      <div class="field"><label for="as">Slot (optional)</label><select id="as" name="slot_start"><option value="">All slots that day</option>{% for st, en, _w in slots %}<option value="{{ st }}">{{ st|fmt_time }} to {{ en|fmt_time }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="at">Title</label><input id="at" type="text" name="title" maxlength="80" required placeholder="e.g. Morning darshan starts 30 minutes late"></div>
+      <div class="field"><label for="ab">Message</label><textarea id="ab" name="body" rows="3" maxlength="400" required></textarea></div>
+      <button class="btn btn-saffron" type="submit">Send alert</button>
+    </form>
+  </div>
+
+  <h2 style="margin-top:2rem">Alerts sent</h2>
+  <div class="table-wrap"><table><thead><tr><th>When</th><th>Type</th><th>Title</th><th>Audience</th><th>By</th></tr></thead><tbody>
+    {% for a in announcements %}<tr><td>{{ a.created_at|fmt_dt }}</td><td>{{ kinds.get(a.kind, a.kind) }}</td><td>{{ a.title }}</td><td>{{ a.recipients }} booking(s), {{ a.slot_date|fmt_short_date }}{% if a.slot_start %} {{ a.slot_start|fmt_time }}{% endif %}</td><td>{{ a.admin or '-' }}</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">None yet.</td></tr>{% endfor %}</tbody></table></div>
+
+  <h2 style="margin-top:2rem">Delivery log</h2>
+  <div class="table-wrap"><table><thead><tr><th>When</th><th>To</th><th>Notification</th><th>In-app</th><th>SMS</th><th>Email</th></tr></thead><tbody>
+    {% for r in log %}<tr><td>{{ r.created_at|fmt_dt }}</td><td>{{ r.name }}</td><td>{{ r.title }}</td><td>delivered</td>
+      <td title="{{ r.sms_detail or '' }}">{{ delivery_text.get(r.sms, r.sms) }}</td><td title="{{ r.email_detail or '' }}">{{ delivery_text.get(r.email, r.email) }}</td></tr>
+    {% else %}<tr><td colspan="6" class="muted">No notifications yet.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

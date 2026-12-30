@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Panchang{% endblock %}
+{% block content %}
+<div class="container page-head">
+  <h1>Panchang</h1>
+  <p>Daily Panchang for {{ place }} (IST), festival dates, and how the day may shape the crowd at the temple.</p>
+</div>
+<div class="container section" style="padding-top:.5rem" id="panchangApp"
+     data-date="{{ sel.isoformat() }}" data-min="{{ lo.isoformat() }}" data-max="{{ hi.isoformat() }}" data-today="{{ today.isoformat() }}">
+  <noscript><p class="notice">The Panchang calendar needs JavaScript. Please enable it in your browser.</p></noscript>
+
+  <div class="pc-controls no-print">
+    <div class="field">
+      <label for="pcDate">Choose a date</label>
+      <input id="pcDate" type="date" value="{{ sel.isoformat() }}" min="{{ lo.isoformat() }}" max="{{ hi.isoformat() }}">
+    </div>
+    <button class="btn btn-ghost btn-sm" type="button" id="pcPrev">&larr; Previous day</button>
+    <button class="btn btn-ghost btn-sm" type="button" id="pcToday">Today</button>
+    <button class="btn btn-ghost btn-sm" type="button" id="pcNext">Next day &rarr;</button>
+  </div>
+
+  <div class="grid g2 pc-main">
+    <section class="card" aria-labelledby="pcCalTitle">
+      <div class="pcal-head">
+        <button class="btn btn-ghost btn-sm" type="button" id="pcMonthPrev" aria-label="Previous month">&lsaquo;</button>
+        <h2 id="pcCalTitle" style="margin:0;font-size:1.2rem"></h2>
+        <button class="btn btn-ghost btn-sm" type="button" id="pcMonthNext" aria-label="Next month">&rsaquo;</button>
+      </div>
+      <div class="pcal-week" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+      <div class="pcal-grid" id="pcGrid" role="group" aria-labelledby="pcCalTitle"></div>
+      <ul class="pcal-legend small">
+        <li><i class="lg lg-fest"></i> Festival or temple occasion</li>
+        <li><i class="lg lg-devi"></i> Tuesday, Friday, Sunday: Rahukala puja days</li>
+        <li><i class="lg lg-today"></i> Today</li>
+      </ul>
+      <p class="small muted" id="pcCalNote" style="margin:0"></p>
+    </section>
+
+    <section class="card maroon" id="pcCard" aria-live="polite" aria-busy="true">
+      <p class="pc-skel">Loading Panchang for Bengaluru...</p>
+    </section>
+  </div>
+
+  <h2 style="margin-top:2.2rem">Auspicious and inauspicious timings</h2>
+  <div class="grid g4 pc-timings" id="pcTimings"></div>
+
+  <h2 style="margin-top:2.2rem">Crowd insight for this date</h2>
+  <div class="card" id="pcInsight"><p class="pc-skel" style="margin:0">Loading...</p></div>
+
+  <details class="pc-details" id="pcFull">
+    <summary>Full Panchang details</summary>
+    <div id="pcFullBody"><p class="muted">Loading...</p></div>
+  </details>
+
+  <p class="notice" id="pcSource" style="margin-top:1.4rem"></p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/panchang.js') }}"></script>{% endblock %}

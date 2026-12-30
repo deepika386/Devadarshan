@@ -1,0 +1,26 @@
+{
+  "note": "Dates compiled from public panchang / festival calendars (checked 28 Oct 2026). Festival dates can differ by a day between sources, so confirm with the temple. Edit this file to add or correct dates.",
+  "festivals": [
+    {"name": "Sharad Navaratri", "start": "2026-10-11", "end": "2026-10-19", "level": 3,
+     "note": "Nine nights of Devi worship; Navaratri begins 11 Oct and Maha Navami is 19 Oct 2026.",
+     "source": "https://hindutone.com/festivals/dussehra-2026-karnataka/"},
+    {"name": "Vijayadashami (Dasara)", "start": "2026-10-20", "end": "2026-10-20", "level": 3,
+     "note": "Tuesday 20 Oct 2026 in Karnataka.",
+     "source": "https://hindutone.com/festivals/dussehra-2026-karnataka/"},
+    {"name": "Kannada Rajyotsava", "start": "2026-11-01", "end": "2026-11-01", "level": 1,
+     "note": "Karnataka state holiday; usually more families out and about.",
+     "source": "https://www.dhan.bank.in/pdf/Holiday-List-2026.pdf"},
+    {"name": "Deepavali (Lakshmi Puja)", "start": "2026-11-08", "end": "2026-11-08", "level": 2,
+     "note": "Sunday 8 Nov 2026; public holiday in Karnataka.",
+     "source": "https://cag.gov.in/uploads/media/Holiday-List-2026-069521fe6f358d0-89936988.pdf"},
+    {"name": "Makara Sankranti", "start": "2027-01-15", "end": "2027-01-15", "level": 1,
+     "note": "15 Jan 2027 per panchang listings.",
+     "source": "https://www.hindu-blog.com/2015/10/pushya-masam-2015-2016-pushya-month.html"},
+    {"name": "Banada Ashtami / Banashankari (Shakambari) Navaratri", "start": "2027-01-16", "end": "2027-01-20", "level": 2,
+     "note": "Nine-day Navaratri in the Pushya month, beginning on Banada Ashtami (16 Jan 2027).",
+     "source": "https://www.drikpanchang.com/navratri/shakambari/shakambari-purnima-date-time.html?year=2027"},
+    {"name": "Shakambari Purnima (Pushya Purnima)", "start": "2027-01-21", "end": "2027-01-22", "level": 3,
+     "note": "Concluding day of the Navaratri. Sources give 21 or 22 Jan 2027 because the full moon spans both days. The temple's Rathotsava (car festival) is traditionally held on Pushya Purnima: confirm the exact day with the temple.",
+     "source": "https://hindupad.com/tag/pushya-purnima/"}
+  ]
+}

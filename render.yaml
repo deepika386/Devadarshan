@@ -1,0 +1,26 @@
+# Render blueprint. Create it with: New + > Blueprint > pick your GitHub repo.
+services:
+  - type: web
+    name: devadarshan
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 1 --threads 4 --bind 0.0.0.0:$PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: STAFF_EMAIL
+        sync: false
+      - key: STAFF_PASSWORD
+        sync: false
+      - key: ASTROLOGY_API_USER_ID
+        sync: false
+      - key: ASTROLOGY_API_KEY
+        sync: false

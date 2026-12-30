@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Payment management{% endblock %}
+{% block content %}
+<div class="container admin-shell section">
+  {% include "partials/admin_nav.html" %}
+  <div>
+    <h1>Payment management</h1>
+    <p>No payment gateway is connected. Payments marked Demo are simulated and are not money received.</p>
+    <form method="get" class="row">
+      <input name="q" value="{{ q }}" placeholder="Transaction, booking, name or email" aria-label="Search payments">
+      <select name="status" aria-label="Status"><option value="">All statuses</option>{% for k, v in statuses.items() %}<option value="{{ k }}" {% if k == status %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+      <input type="date" name="date" value="{{ day }}" aria-label="Date">
+      <button class="btn btn-saffron">Search</button>
+      <a class="btn btn-ghost" href="{{ url_for('admin_payments', q=q, status=status, date=day, format='csv') }}">Download CSV</a>
+    </form>
+    <div class="table-wrap" style="margin-top:1rem"><table>
+      <thead><tr><th>Transaction</th><th>Booking</th><th>Devotee</th><th>Amount</th><th>Paid at</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for p in rows %}
+      <tr><td>{{ p.txn_ref or 'Not issued' }}{% if p.is_demo %} <span class="demo-tag">Demo</span>{% endif %}</td>
+          <td><a href="{{ url_for('admin_booking_detail', booking_id=p.booking_id) }}">#{{ p.booking_id }}</a></td>
+          <td>{{ p.name }}<br><span class="small muted">{{ p.email }}</span></td><td>₹{{ p.amount_inr }}</td>
+          <td>{{ p.paid_at or 'Not paid' }}</td><td>{{ statuses[p.status] }}</td></tr>
+      {% else %}<tr><td colspan="6">No payments match. Clear the filters to see all of them.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+    <h2 style="margin-top:2rem">Seva payments</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Transaction</th><th>Seva</th><th>Devotee</th><th>Seva date</th><th>Amount</th><th>Paid at</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for p in seva_rows %}
+      <tr><td>{{ p.txn_ref or 'Not issued' }} <span class="demo-tag">Demo</span></td>
+          <td><a href="{{ url_for('seva_receipt', booking_id=p.id) }}">{{ p.seva_name }}</a></td>
+          <td>{{ p.devotee_name }}<br><span class="small muted">{{ p.email }} · {{ p.phone }}</span></td><td>{{ p.seva_date }}</td><td>₹{{ p.amount_inr }}</td>
+          <td>{{ p.paid_at or 'Not paid' }}</td><td>{{ p.status|replace('_', ' ')|capitalize }}</td></tr>
+      {% else %}<tr><td colspan="7">No seva payments match.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+</div>
+{% endblock %}

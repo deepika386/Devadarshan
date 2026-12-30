@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="container page-head">
+  <div class="row between"><h1>Notifications</h1>
+    <form method="post" action="{{ url_for('notifications_read') }}" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-ghost btn-sm" type="submit">Mark all as read</button></form></div>
+  <p>Alerts about your bookings and visit appear here, always, with no setup needed.</p>
+  <div class="notice">
+    <strong>SMS and email:</strong>
+    {% if prov.sms.configured or prov.email.configured %}
+      this temple has {{ 'SMS' if prov.sms.configured }}{{ ' and ' if prov.sms.configured and prov.email.configured }}{{ 'email' if prov.email.configured }} set up, using the phone number and email address on your account.
+      {% if not prov.sms.configured %}SMS is not set up, so no SMS is sent.{% endif %}{% if not prov.email.configured %} Email is not set up, so no email is sent.{% endif %}
+    {% else %}
+      not set up at this temple. No SMS or email is sent. You get every alert here in the app.
+    {% endif %}
+  </div>
+</div>
+<div class="container section" style="padding-top:.5rem">
+  {% if items %}
+  <ul class="nt-list">
+    {% for n in items %}
+    <li class="nt nt-{{ n.severity }} {{ 'nt-unread' if not n.read_at }}">
+      <div class="row between"><div><span class="src-tag">{{ kind_names.get(n.kind, n.kind) }}</span> <strong>{{ n.title }}</strong></div><span class="small muted">{{ n.created_at|fmt_dt }}</span></div>
+      <p style="margin:.3rem 0">{{ n.body }}</p>
+      {% if n.link %}<a class="btn btn-sm btn-ghost" href="{{ n.link }}">Open</a>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="card"><p style="margin:0">No notifications yet. Once you book a darshan slot you will see your confirmation, reminders and live queue updates here.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

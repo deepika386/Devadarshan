@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Zone dashboard{% endblock %}
+{% block content %}
+<div class="container page-head">
+  <div class="row between"><h1>Zone dashboard</h1><a class="btn btn-saffron" href="{{ url_for('verify_page') }}">Verify tickets</a></div>
+  <p>Devotees currently in each zone, updated automatically from verified QR checkpoint scans.{% if not is_admin %} Entry controls are for admins.{% endif %}</p>
+</div>
+<div class="container section" style="padding-top:.5rem" id="zonePage" data-csrf="{{ csrf_token }}" data-admin="{{ 1 if is_admin else 0 }}"
+     data-entry-url="{{ url_for('zones_entry') if is_admin }}" data-capacity-url="{{ url_for('zones_capacity') if is_admin }}" data-clear-url="{{ url_for('zones_clear') if is_admin }}">
+  {% set staff_view = true %}
+  {% include "partials/zone_board.html" %}
+
+  {% if is_admin %}
+  <section class="card" style="margin-top:1.4rem" id="zbControls" aria-labelledby="ctlTitle">
+    <h3 id="ctlTitle">Entry control</h3>
+    <p class="small muted">Applies to check-in at the Main Entrance. <strong>Open</strong>: normal. <strong>Slow</strong>: admit only a set number of people per 5 minutes.
+      <strong>Delay</strong>: hold entry for some minutes, then reopen by itself. <strong>Pause</strong>: no entry until you reopen it.</p>
+    <div class="zb-modes" role="group" aria-label="Entry mode">
+      <button class="btn btn-ghost btn-sm" type="button" data-mode="open">Open</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-mode="slow">Slow</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-mode="delay">Delay</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-mode="pause">Pause</button>
+    </div>
+    <div class="zb-ctl">
+      <div class="field"><label for="ctlSlow">Slow limit (people per 5 min)</label><input id="ctlSlow" type="number" min="1" max="500" value="30"></div>
+      <div class="field"><label for="ctlMinutes">Delay (minutes)</label><input id="ctlMinutes" type="number" min="1" max="180" value="10"></div>
+      <div class="field" style="flex:1 1 14rem"><label for="ctlNote">Note shown to staff (optional)</label><input id="ctlNote" type="text" maxlength="200"></div>
+      <button class="btn btn-saffron btn-sm" type="button" id="ctlApply">Apply entry mode</button>
+    </div>
+    <p class="small" id="ctlMsg" aria-live="polite" style="margin:.4rem 0 0"></p>
+
+    <h3 style="margin-top:1.6rem">Zone capacity (demo values)</h3>
+    <div id="zbCaps" class="zb-caps"></div>
+    <div class="row" style="margin-top:1rem">
+      <button class="btn btn-danger btn-sm" type="button" id="ctlClearAll">Clear everyone as departed</button>
+      <span class="small muted">Use at closing time or after missed exit scans. Counts also ignore groups not scanned for 4 hours.</span>
+    </div>
+  </section>
+  {% endif %}
+
+  <h2 style="margin-top:2rem">Recent checkpoint scans</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Time</th><th>Booking</th><th>People</th><th>Movement</th><th>Scanned by</th></tr></thead>
+      <tbody id="zbEvents"><tr><td colspan="5" class="muted">Loading...</td></tr></tbody>
+    </table>
+  </div>
+  <p class="small muted">To record movements, staff open <a href="{{ url_for('verify_page') }}">Verify tickets</a>, choose their checkpoint and scan each group's QR code.</p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/zones.js') }}"></script>{% endblock %}

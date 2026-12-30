@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Emergency requests{% endblock %}
+{% block content %}
+<div class="container page-head">
+  <div class="row between"><h1>Emergency requests</h1>
+    <div class="row">{% if user.role == 'admin' %}<a class="btn btn-ghost" href="{{ url_for('admin_dashboard') }}">Admin dashboard</a>{% endif %}<a class="btn btn-ghost" href="{{ url_for('zones_page') }}">Zones</a></div></div>
+  <p>Requests raised by devotees. Medical and lost child requests are urgent as soon as they arrive; other requests become urgent after 5 minutes without staff. This page refreshes itself.</p>
+</div>
+<div class="container section" style="padding-top:.5rem" id="emgAdmin" data-poll="{{ url_for('api_emergency') }}" data-signature='{{ active|map(attribute="id")|list|tojson }}'>
+  <div class="grid g4" style="margin-bottom:1.4rem">
+    <div class="card stat"><b>{{ counts.pending }}</b><span>pending</span></div>
+    <div class="card stat"><b>{{ counts.assigned }}</b><span>assigned</span></div>
+    <div class="card stat"><b>{{ counts.urgent }}</b><span>urgent</span></div>
+    <div class="card stat"><b>{{ hist|length }}</b><span>in history shown</span></div>
+  </div>
+
+  <h2>Open requests</h2>
+  {% if active %}
+  <div class="grid g2">
+    {% for r in active %}
+    <article class="card {{ 'emg-card-urgent' if r.urgent }}">
+      <div class="row between"><h3 style="margin:0">{% if r.urgent %}<span class="pill pill-emg-pending">URGENT</span> {% endif %}{{ r.kind_label }} <span class="muted small">#{{ r.id }}</span></h3>
+        <span class="pill pill-emg-{{ r.status|lower }}">{{ r.status }}</span></div>
+      <p style="margin:.5rem 0" class="small">
+        <strong>{{ r.devotee }}</strong>{% if r.phone %} &middot; {{ r.phone }}{% endif %}<br>
+        Waiting {{ r.age_minutes }} min (raised {{ r.created_at|fmt_dt }})<br>
+        Booking: {% if r.booking_id %}#{{ r.booking_id }}, {{ r.visitors }} visitor{{ 's' if r.visitors != 1 }}, {{ r.slot_date|fmt_short_date }} {{ r.start_time|fmt_time }}{% else %}none recorded{% endif %}<br>
+        Zone: <strong>{{ r.zone_name or 'not known' }}</strong>{% if r.location_note %} &middot; says: {{ r.location_note }}{% endif %}
+        {% if r.note %}<br>Details: {{ r.note }}{% endif %}
+        {% if r.assignee %}<br>Assigned to: <strong>{{ r.assignee }}</strong>{% endif %}
+      </p>
+      <form method="post" action="{{ url_for('emergency_status', rid=r.id) }}" class="emg-actions">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <select name="assignee" aria-label="Assign to">
+          {% for s in staff_list %}<option value="{{ s.id }}" {{ 'selected' if s.id == user.id }}>{{ s.name }}</option>{% endfor %}
+        </select>
+        <input type="text" name="note" maxlength="300" placeholder="Note (optional)" aria-label="Note">
+        <div class="row">
+          <button class="btn btn-sm" name="status" value="ASSIGNED" type="submit">{{ 'Reassign' if r.status == 'ASSIGNED' else 'Assign' }}</button>
+          {% if r.status == 'ASSIGNED' %}<button class="btn btn-sm btn-ghost" name="status" value="PENDING" type="submit">Back to pending</button>{% endif %}
+          <button class="btn btn-sm btn-saffron" name="status" value="RESOLVED" type="submit">Mark resolved</button>
+        </div>
+      </form>
+      <ol class="small emg-timeline">
+        {% for ev in events.get(r.id, []) %}<li><strong>{{ ev.status }}</strong> {{ ev.created_at|fmt_dt }}{% if ev.by_name %} by {{ ev.by_name }}{% endif %}{% if ev.note %}: {{ ev.note }}{% endif %}</li>{% endfor %}
+      </ol>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<div class="card"><p style="margin:0">No open requests.</p></div>{% endif %}
+
+  <h2 style="margin-top:2.4rem">Request history</h2>
+  <form method="get" class="row" style="margin-bottom:.8rem">
+    <select name="status" aria-label="Status" style="width:auto"><option value="">All statuses</option>{% for s in statuses %}<option {{ 'selected' if s == status_f }}>{{ s }}</option>{% endfor %}</select>
+    <select name="kind" aria-label="Type" style="width:auto"><option value="">All types</option>{% for k, v in kinds.items() %}<option value="{{ k }}" {{ 'selected' if k == kind_f }}>{{ v[0] }}</option>{% endfor %}</select>
+    <button class="btn btn-sm btn-ghost" type="submit">Filter</button>
+  </form>
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Raised</th><th>Type</th><th>Devotee</th><th>Booking</th><th>Zone</th><th>Status</th><th>Handled by</th><th>Resolved</th><th>Outcome</th></tr></thead>
+    <tbody>
+    {% for r in hist %}
+    <tr><td>{{ r.id }}</td><td>{{ r.created_at|fmt_dt }}</td><td>{{ r.kind_label }}</td><td>{{ r.devotee }}</td>
+        <td>{{ ('#' ~ r.booking_id) if r.booking_id else '-' }}</td><td>{{ r.zone_name or '-' }}</td>
+        <td><span class="pill pill-emg-{{ r.status|lower }}">{{ r.status }}</span></td><td>{{ r.assignee or '-' }}</td>
+        <td>{{ r.resolved_at|fmt_dt if r.resolved_at else '-' }}</td><td>{{ r.resolution_note or '' }}</td></tr>
+    {% else %}<tr><td colspan="10" class="muted">No requests match.</td></tr>{% endfor %}
+    </tbody></table></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/safety.js') }}"></script>{% endblock %}

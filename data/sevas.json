@@ -1,0 +1,395 @@
+{
+ "abhisheka_hours": "6:00 AM to 8:00 AM",
+ "categories": [
+  {
+   "key": "daily",
+   "name": "Daily Poojas and Archana"
+  },
+  {
+   "key": "abhisheka",
+   "name": "Abhisheka and Special Poojas"
+  },
+  {
+   "key": "homa",
+   "name": "Homas and Parayanas"
+  },
+  {
+   "key": "alankara",
+   "name": "Goddess Alankara Sevas"
+  },
+  {
+   "key": "utsava",
+   "name": "Special Ceremonies and Utsavas"
+  },
+  {
+   "key": "devotee",
+   "name": "Devotee Services"
+  }
+ ],
+ "sevas": [
+  {
+   "key": "archane",
+   "category": "daily",
+   "name": "Archane",
+   "kn": "ಅರ್ಚನೆ",
+   "price": 10,
+   "icon": "flower",
+   "online": true,
+   "desc": "The names of the Goddess are chanted while flowers or kumkuma are offered, usually in the devotee's name."
+  },
+  {
+   "key": "trishati",
+   "category": "daily",
+   "name": "Trishati",
+   "kn": "ತ್ರಿಶತಿ",
+   "price": 10,
+   "icon": "lotus",
+   "online": true,
+   "desc": "Archana with a set of three hundred sacred names of the Goddess."
+  },
+  {
+   "key": "sahasranama",
+   "category": "daily",
+   "name": "Sahasranama",
+   "kn": "ಸಹಸ್ರನಾಮ",
+   "price": 20,
+   "icon": "book",
+   "online": true,
+   "desc": "Archana with the recitation of a thousand sacred names of the Goddess."
+  },
+  {
+   "key": "lemon-garland",
+   "category": "daily",
+   "name": "Lemon Garland (Nimbehara)",
+   "kn": "ನಿಂಬೆಹಾರ",
+   "price": 15,
+   "icon": "lemon",
+   "online": true,
+   "desc": "A garland of lemons offered to the Goddess, a familiar offering at Devi temples."
+  },
+  {
+   "key": "madilakki",
+   "category": "daily",
+   "name": "Madilakki",
+   "kn": "ಮಡಿಲಕ್ಕಿ",
+   "price": 10,
+   "icon": "bowl",
+   "online": true,
+   "desc": "Rice and auspicious items offered to the Goddess's lap, honouring her as one would a daughter of the house."
+  },
+  {
+   "key": "kadubu-54",
+   "category": "daily",
+   "name": "Kadubina Haara (54)",
+   "kn": "ಕಡುಬಿನ ಹಾರ-54",
+   "price": 400,
+   "icon": "garland",
+   "online": false,
+   "desc": "A garland made of 54 kadubu (steamed dumplings) offered to the Goddess."
+  },
+  {
+   "key": "kadubu-108",
+   "category": "daily",
+   "name": "Kadubina Haara (108)",
+   "kn": "ಕಡುಬಿನ ಹಾರ-108",
+   "price": 800,
+   "icon": "garland",
+   "online": false,
+   "desc": "A garland made of 108 kadubu (steamed dumplings), 108 being a sacred number."
+  },
+  {
+   "key": "panchamrutha-abhisheka",
+   "category": "abhisheka",
+   "name": "Panchamrutha Abhisheka",
+   "kn": "ಪಂಚಾಮೃತ ಅಭಿಷೇಕ",
+   "price": 350,
+   "icon": "kalasha",
+   "online": true,
+   "desc": "Ritual bathing of the deity with panchamrita, the five nectars: milk, curd, ghee, honey and sugar."
+  },
+  {
+   "key": "suvarna-padmarchane",
+   "category": "abhisheka",
+   "name": "Suvarna Padmarchane",
+   "kn": "ಸುವರ್ಣ ಪದ್ಮಾರ್ಚನೆ",
+   "price": 1500,
+   "icon": "lotus",
+   "online": true,
+   "desc": "Archana in which golden lotus flowers are offered to the Goddess.",
+   "note": "Thursday evenings",
+   "weekday": 3
+  },
+  {
+   "key": "satyanarayana",
+   "category": "abhisheka",
+   "name": "Satyanarayana Pooja (collective)",
+   "kn": "ಸತ್ಯನಾರಾಯಣ ಪೂಜೆ",
+   "price": 250,
+   "icon": "lamp",
+   "online": true,
+   "desc": "Worship of Lord Satyanarayana with the telling of his story, performed together for many families."
+  },
+  {
+   "key": "sankashtahara-chaturthi",
+   "category": "abhisheka",
+   "name": "Sankashtahara Chaturthi",
+   "kn": "ಸಂಕಷ್ಟಹರ ಚತುರ್ಥಿ",
+   "price": 101,
+   "icon": "moon",
+   "online": true,
+   "desc": "Worship of Lord Ganesha on the fourth day of the waning moon, praying for the removal of difficulties.",
+   "note": "Confirm the Chaturthi date with the temple"
+  },
+  {
+   "key": "navagraha",
+   "category": "abhisheka",
+   "name": "Navagraha Pooja",
+   "kn": "ನವಗ್ರಹ ಪೂಜೆ",
+   "price": 300,
+   "icon": "planets",
+   "online": false,
+   "desc": "Worship of the nine planetary deities, seeking their favour and relief from unfavourable influences."
+  },
+  {
+   "key": "pradosha",
+   "category": "abhisheka",
+   "name": "Pradosha Pooja",
+   "kn": "ಪ್ರದೋಷ ಪೂಜೆ",
+   "price": 2001,
+   "icon": "moon",
+   "online": false,
+   "desc": "Worship of Lord Shiva at dusk on Pradosha, the thirteenth lunar day of each fortnight."
+  },
+  {
+   "key": "durga-homa",
+   "category": "homa",
+   "name": "Durga Homa (collective)",
+   "kn": "ದುರ್ಗಾ ಹೋಮ",
+   "price": 750,
+   "icon": "fire",
+   "online": true,
+   "desc": "A fire offering to Goddess Durga with mantras, praying for protection and strength, performed collectively."
+  },
+  {
+   "key": "chandi-homa",
+   "category": "homa",
+   "name": "Chandi Homa",
+   "kn": "ಚಂಡಿ ಹೋಮ",
+   "price": 1750,
+   "icon": "fire",
+   "online": false,
+   "desc": "A fire offering to Goddess Chandi, traditionally performed with verses of the Durga Saptashati."
+  },
+  {
+   "key": "saptashati-parayana",
+   "category": "homa",
+   "name": "Saptashati Parayana",
+   "kn": "ಸಪ್ತಶತಿ ಪಾರಾಯಣ",
+   "price": 1500,
+   "icon": "book",
+   "online": true,
+   "desc": "Devotional reading of the Durga Saptashati, the 700 verses in praise of the Devi."
+  },
+  {
+   "key": "seere",
+   "category": "alankara",
+   "name": "Saree Offering (Seere Udisuvudu)",
+   "kn": "ಸೀರೆ ಉಡಿಸುವುದು",
+   "price": 40,
+   "icon": "saree",
+   "online": false,
+   "desc": "A saree offered by the devotee is draped on the Goddess."
+  },
+  {
+   "key": "shakambari-alankara",
+   "category": "alankara",
+   "name": "Shakambari (Vegetable) Alankara",
+   "kn": "ಶಾಕಾಂಬರಿ ಅಲಂಕಾರ",
+   "price": 750,
+   "icon": "leaf",
+   "online": false,
+   "desc": "The Goddess is adorned with vegetables, recalling Shakambari who nourishes the world."
+  },
+  {
+   "key": "flower-alankara",
+   "category": "alankara",
+   "name": "Flower Alankara",
+   "kn": "ಹೂವಿನ ಅಲಂಕಾರ",
+   "price": 750,
+   "icon": "flower",
+   "online": false,
+   "desc": "The Goddess is adorned with an arrangement of fresh flowers."
+  },
+  {
+   "key": "butter-alankara",
+   "category": "alankara",
+   "name": "Butter (Benne) Alankara",
+   "kn": "ಬೆಣ್ಣೆ ಅಲಂಕಾರ",
+   "price": 750,
+   "icon": "bowl",
+   "online": false,
+   "desc": "The image of the Goddess is decorated with butter."
+  },
+  {
+   "key": "dryfruit-alankara",
+   "category": "alankara",
+   "name": "Dry Fruits Alankara",
+   "kn": "ಡ್ರೈ ಫ್ರೂಟ್ಸ್ ಅಲಂಕಾರ",
+   "price": 750,
+   "icon": "garland",
+   "online": false,
+   "desc": "The Goddess is adorned with dry fruits and nuts."
+  },
+  {
+   "key": "turmeric-alankara",
+   "category": "alankara",
+   "name": "Turmeric (Arishina) Alankara",
+   "kn": "ಅರಿಶಿನ ಅಲಂಕಾರ",
+   "price": 750,
+   "icon": "kalasha",
+   "online": false,
+   "desc": "The Goddess is adorned with turmeric, a symbol of auspiciousness."
+  },
+  {
+   "key": "panchaphala-alankara",
+   "category": "alankara",
+   "name": "Five Fruits (Panchaphala) Alankara",
+   "kn": "ಪಂಚಫಲ ಅಲಂಕಾರ",
+   "price": 750,
+   "icon": "fruit",
+   "online": false,
+   "desc": "The Goddess is adorned with five kinds of fruit."
+  },
+  {
+   "key": "prakarotsava",
+   "category": "utsava",
+   "name": "Prakarotsava",
+   "kn": "ಪ್ರಾಕಾರೋತ್ಸವ",
+   "price": 500,
+   "icon": "temple",
+   "online": false,
+   "desc": "The festival image of the deity is taken in procession around the temple enclosure."
+  },
+  {
+   "key": "chikka-rathotsava",
+   "category": "utsava",
+   "name": "Chikka Rathotsava",
+   "kn": "ಚಿಕ್ಕ ರಥೋತ್ಸವ",
+   "price": 2500,
+   "icon": "chariot",
+   "online": true,
+   "desc": "A procession of the deity on the small chariot around the temple enclosure."
+  },
+  {
+   "key": "uyyalothsava",
+   "category": "utsava",
+   "name": "Uyyalothsava",
+   "kn": "ಉಯ್ಯಾಲೋತ್ಸವ",
+   "price": 750,
+   "icon": "swing",
+   "online": true,
+   "desc": "The swing ceremony: the deity is seated on a decorated swing and gently rocked with devotional offerings."
+  },
+  {
+   "key": "girija-kalyana",
+   "category": "utsava",
+   "name": "Girija Kalyana",
+   "kn": "ಗಿರಿಜಾ ಕಲ್ಯಾಣ",
+   "price": 8500,
+   "icon": "rings",
+   "online": true,
+   "desc": "A celebration of the divine wedding of Girija (Parvati) and Shiva. The temple notes it is offered to remove obstacles related to marriage.",
+   "note": "Evenings, except full moon and new moon days"
+  },
+  {
+   "key": "aksharabhyasa",
+   "category": "utsava",
+   "name": "Aksharabhyasa",
+   "kn": "ಅಕ್ಷರಾಭ್ಯಾಸ",
+   "price": 500,
+   "icon": "book",
+   "online": true,
+   "desc": "A child's initiation into learning, writing the first letters with the Goddess's blessings."
+  },
+  {
+   "key": "namakarana",
+   "category": "utsava",
+   "name": "Namakarana (Naming Ceremony)",
+   "kn": "ನಾಮಕರಣ",
+   "price": 500,
+   "icon": "cradle",
+   "online": true,
+   "desc": "The naming ceremony of a newborn, performed with prayers for the child's wellbeing."
+  },
+  {
+   "key": "special-darshan",
+   "category": "devotee",
+   "name": "Special Darshan",
+   "kn": "ವಿಶೇಷ ದರ್ಶನ",
+   "price": 50,
+   "icon": "temple",
+   "online": true,
+   "desc": "A paid darshan offered by the temple. This seva receipt is separate from the darshan slot ticket in this app."
+  },
+  {
+   "key": "shashwata-pooja",
+   "category": "devotee",
+   "name": "Shashwata Pooja",
+   "kn": "ಶಾಶ್ವತ ಪೂಜೆ",
+   "price": 10001,
+   "icon": "lamp",
+   "online": false,
+   "desc": "A standing pooja performed in the devotee's name on a chosen occasion in the years ahead."
+  },
+  {
+   "key": "tulabhara",
+   "category": "devotee",
+   "name": "Tulabhara",
+   "kn": "ತುಲಾಭಾರ",
+   "price": 100,
+   "icon": "scales",
+   "online": false,
+   "desc": "The devotee is weighed on a balance against offerings in fulfilment of a vow. Ask the temple what the offerings cost."
+  },
+  {
+   "key": "scooter-pooja",
+   "category": "devotee",
+   "name": "Scooter Pooja",
+   "kn": "ಸ್ಕೂಟರ್ ಪೂಜೆ",
+   "price": 25,
+   "icon": "vehicle",
+   "online": true,
+   "desc": "Blessing of a two-wheeler, praying for safe journeys."
+  },
+  {
+   "key": "auto-pooja",
+   "category": "devotee",
+   "name": "Auto Pooja",
+   "kn": "ಆಟೋ ಪೂಜೆ",
+   "price": 30,
+   "icon": "vehicle",
+   "online": true,
+   "desc": "Blessing of an autorickshaw, praying for safe journeys and a good livelihood."
+  },
+  {
+   "key": "car-pooja",
+   "category": "devotee",
+   "name": "Car Pooja",
+   "kn": "ಕಾರು ಪೂಜೆ",
+   "price": 40,
+   "icon": "vehicle",
+   "online": true,
+   "desc": "Blessing of a car, praying for safe journeys."
+  },
+  {
+   "key": "lorry-pooja",
+   "category": "devotee",
+   "name": "Lorry Pooja",
+   "kn": "ಲಾರಿ ಪೂಜೆ",
+   "price": 80,
+   "icon": "vehicle",
+   "online": true,
+   "desc": "Blessing of a lorry or heavy vehicle, praying for safety on the road."
+  }
+ ]
+}

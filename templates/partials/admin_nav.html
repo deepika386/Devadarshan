@@ -1,0 +1,7 @@
+<nav class="admin-nav" aria-label="Admin sections">
+  <strong>DevaDarshan Admin</strong>
+  {% for ep, label in [('admin_dashboard','Dashboard'),('admin_bookings','Booking management'),('verify_page','QR verification'),('admin_payments','Payment management'),('zones_page','Live crowd'),('prasadam_page','Annaprasadam'),('noshow_page','No-shows'),('forecast_accuracy_page','Forecast accuracy'),('notifications_admin','Notifications'),('feedback_admin','Feedback')] %}
+  <a href="{{ url_for(ep) }}" {% if request.endpoint == ep %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+  <a class="urgent" href="{{ url_for('emergency_admin') }}">Emergency management</a>
+</nav>

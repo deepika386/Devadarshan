@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Rate your darshan{% endblock %}
+{% block content %}
+<div class="container page-head">
+  <h1>Rate your darshan</h1>
+  <p>{{ b.slot_date|fmt_date }}, {{ b.start_time|fmt_time }} to {{ b.end_time|fmt_time }} &middot; booking #{{ b.id }}</p>
+</div>
+<div class="container section" style="padding-top:.5rem;max-width:720px">
+  {% if problem %}
+  <div class="card"><p style="margin:0">{{ problem }}</p>
+    {% if done %}<p style="margin:.6rem 0 0"><strong>Your rating:</strong> {{ done.rating }} of 5{% if done.comment %}<br>&ldquo;{{ done.comment }}&rdquo;{% endif %}</p>{% endif %}
+    <p style="margin:.8rem 0 0"><a class="btn btn-ghost btn-sm" href="{{ url_for('dashboard') }}">Back to My bookings</a></p></div>
+  {% else %}
+  <form class="card" method="post" action="{{ url_for('feedback_page', booking_id=b.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% macro stars(name, label, required) %}
+    <fieldset class="stars"><legend>{{ label }}{% if not required %} <span class="muted small">(optional)</span>{% endif %}</legend>
+      {% for i in range(1, 6) %}<label><input type="radio" name="{{ name }}" value="{{ i }}" {{ 'required' if required }}><span>{{ i }}<small>{{ ['Poor','Fair','Good','Very good','Excellent'][i-1] }}</small></span></label>{% endfor %}
+    </fieldset>
+    {% endmacro %}
+    {{ stars('rating', 'Overall darshan experience', true) }}
+    {{ stars('queue_rating', 'Queue and waiting time', false) }}
+    {{ stars('facilities_rating', 'Facilities and cleanliness', false) }}
+    <div class="field"><label for="fbc">Comments</label><textarea id="fbc" name="comment" rows="4" maxlength="600" placeholder="What went well? What should we improve?"></textarea></div>
+    <button class="btn btn-saffron" type="submit">Send feedback</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

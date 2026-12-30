@@ -1,0 +1,17 @@
+{
+  "name": "Sri Banashankari Amma Temple",
+  "name_kn": "ಶ್ರೀ ಬನಶಂಕರಿ ಅಮ್ಮ ದೇವಸ್ಥಾನ",
+  "area": "Banashankari, Bengaluru",
+  "address": "S. Kariyappa Road, Banashankari, Bengaluru - 560071",
+  "timings": [
+    {
+      "label": "Morning darshan",
+      "hours": "6:30 am to 1:00 pm"
+    },
+    {
+      "label": "Evening darshan",
+      "hours": "4:30 pm to 8:30 pm"
+    }
+  ],
+  "getting_there": "Banashankari station on the Namma Metro Green Line is the closest metro stop. City buses, autos and taxis also serve the area."
+}

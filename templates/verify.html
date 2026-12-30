@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Verify tickets{% endblock %}
+{% block content %}
+<div class="container page-head">
+  <h1>Verify tickets</h1>
+  <p>Scan a devotee's QR code or type the code from their ticket. Each ticket can be checked in once.</p>
+</div>
+<div class="container section" style="padding-top:.5rem" id="verifyApp" data-csrf="{{ csrf_token }}"
+     data-lookup="{{ url_for('verify_lookup') }}" data-checkin="{{ url_for('verify_checkin') }}">
+  <div class="scan-grid">
+    <div>
+      <div class="field">
+        <label for="checkpoint">Checkpoint you are standing at</label>
+        <select id="checkpoint">
+          <optgroup label="Four-checkpoint QR verification">
+            {% for k, n, name in four %}<option value="{{ k }}">Checkpoint {{ n }}: {{ name }}{% if k == 'entrance' %} (check-in){% endif %}</option>{% endfor %}
+          </optgroup>
+          <optgroup label="Optional crowd-zone checkpoints">
+            {% for k, name in extras %}<option value="{{ k }}">{{ name }}</option>{% endfor %}
+          </optgroup>
+        </select>
+        <p class="hint">Checkpoint 1 records the check-in. The others move the group on. Annaprasadam checkpoints work only for bookings that included Annaprasadam.</p>
+        <div class="festival-banner" id="cpBanner" role="status"><strong>Scanning at:</strong> <span id="cpName"></span></div>
+      </div>
+      <div class="scanner" id="scanner">
+        <video id="video" playsinline muted hidden></video>
+        <div class="frame" id="frame" hidden></div>
+        <p id="camMsg">Camera is off. Press <strong>Start camera</strong> to scan, or use manual entry.</p>
+      </div>
+      <div class="row" style="margin-top:.8rem">
+        <button class="btn" type="button" id="camBtn">Start camera</button>
+        <span class="small muted" id="camHelp">Needs camera permission. Works on localhost or HTTPS.</span>
+      </div>
+      <form id="manualForm" class="card" style="margin-top:1.2rem" autocomplete="off">
+        <h2 style="font-size:1.2rem">Manual entry</h2>
+        <div class="field"><label for="tokenInput">Ticket code</label>
+          <input id="tokenInput" type="text" inputmode="text" autocapitalize="off" spellcheck="false" placeholder="Paste or type the code" required></div>
+        <button class="btn" type="submit">Check ticket</button>
+      </form>
+    </div>
+    <div>
+      <div class="result" id="result" role="status" aria-live="polite">
+        <h2>Waiting for a ticket</h2>
+        <p class="muted" style="margin:0">Results appear here: valid, cancelled, unpaid, already used or invalid.</p>
+      </div>
+      <div class="row" style="margin-top:.8rem">
+        <button class="btn btn-saffron" type="button" id="checkInBtn" hidden>Check in visitors</button>
+        <button class="btn btn-ghost" type="button" id="clearBtn" hidden>Next ticket</button>
+      </div>
+      <div class="card" style="margin-top:1.4rem">
+        <h3>Today's entries: {{ todays.n }} ticket{{ 's' if todays.n != 1 }}, {{ todays.v }} visitor{{ 's' if todays.v != 1 }}</h3>
+        {% if recent %}
+        <ul class="small" style="padding-left:1.1rem;margin:0">
+          {% for c in recent %}<li>{{ c.checked_in_at|fmt_dt }}: #{{ c.id }}, {{ c.name }} ({{ c.visitors }})</li>{% endfor %}
+        </ul>
+        {% else %}<p class="small muted" style="margin:0">No entries recorded yet.</p>{% endif %}
+        <p class="small muted" style="margin:.6rem 0 0">Reload the page to refresh this list.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/scan.js') }}"></script>{% endblock %}

@@ -1,0 +1,21 @@
+{# Recent notifications for the dashboard #}
+{% set items = recent_notifications(4) %}
+<section class="card" aria-labelledby="ntTitle">
+  <div class="row between"><h2 id="ntTitle" style="margin:0">Notifications{% if notif_unread %} <span class="badge-count">{{ notif_unread }} new</span>{% endif %}</h2>
+    <a class="small" href="{{ url_for('notifications_page') }}">See all</a></div>
+  {% if items %}
+  <ul class="nt-list compact">
+    {% for n in items %}
+    <li class="nt nt-{{ n.severity }} {{ 'nt-unread' if not n.read_at }}">
+      <div><strong>{{ n.title }}</strong> <span class="small muted">{{ n.created_at|fmt_dt }}</span></div>
+      <div class="small">{{ n.body }}</div>
+      {% if n.link %}<a class="small" href="{{ n.link }}">Open</a>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="small muted" style="margin:.6rem 0 0">Nothing yet. Booking confirmations, slot reminders, queue updates and entry alerts will appear here.</p>{% endif %}
+  {% set due = feedback_due() %}
+  {% if due %}
+  <div class="notice" style="margin-top:.8rem">How was your darshan on {{ due[0].slot_date|fmt_date }}? <a href="{{ url_for('feedback_page', booking_id=due[0].id) }}"><strong>Rate your visit</strong></a></div>
+  {% endif %}
+</section>

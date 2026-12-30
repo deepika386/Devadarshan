@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import badge, day_chips, estimate_note %}
+{% block title %}Crowd forecast{% endblock %}
+{% block content %}
+<div class="container page-head">
+  <h1>Crowd forecast</h1>
+  <p>See which days and time slots are likely to be calmer. Choose a date to look closer.</p>
+</div>
+<div class="container section" style="padding-top:.5rem">
+  {{ estimate_note() }}
+  <div style="height:1rem"></div>
+  {{ day_chips(strip, sel, 'forecast') }}
+  {% if festival %}<div class="festival-banner"><strong>{{ festival.name }}</strong>: {{ festival.note }}</div>{% endif %}
+  {% include "partials/panchang_mini.html" %}
+  {% include "partials/ml_forecast.html" %}
+  <div class="grid g2" style="align-items:start">
+    <div>
+      <h2>{{ sel|fmt_date }}</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Slot</th><th>Estimate</th><th>Recorded load</th><th>Why</th></tr></thead>
+          <tbody>
+          {% for r in rows %}
+          <tr {% if r.ended %}style="opacity:.55"{% endif %}>
+            <td style="white-space:nowrap">{{ r.start_time|fmt_time }} to {{ r.end_time|fmt_time }}</td>
+            <td>{{ badge(r.estimate.category) }}</td>
+            <td style="white-space:nowrap">{{ r.confirmed }} booked<br><span class="small muted">{{ r.checked_in }} entered</span></td>
+            <td class="small muted">{{ r.estimate.reasons|join('; ') }}. Score {{ r.estimate.score }}.</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div class="card maroon">
+        <h2>Calmer slots to choose</h2>
+        {% if picks %}
+        <ul style="padding-left:1.1rem;margin:0 0 1rem">
+          {% for r in picks %}<li><strong>{{ r.start_time|fmt_time }} to {{ r.end_time|fmt_time }}</strong>: {{ r.estimate.category }}, {{ r.remaining }} places left</li>{% endfor %}
+        </ul>
+        <a class="btn btn-saffron btn-sm" href="{{ url_for('book', date=sel.isoformat()) }}">Book on this date</a>
+        {% else %}
+        <p style="margin:0">No open slots left on this date. Try another day from the strip above.</p>
+        {% endif %}
+      </div>
+      <div class="card" style="margin-top:1.2rem">
+        <h3>How the estimate works</h3>
+        <p class="small">Score = weekday + time of day + festival + how full the slot is. Up to 3 is <strong>Low</strong>, 4 to 6 is <strong>Moderate</strong>, 7 or more is <strong>High</strong>.
+          Tuesdays, Fridays and Sundays score higher because public temple guides describe them as the busiest days. The other weights are simple rules of thumb chosen for this project, not measured data.</p>
+        <p class="small muted" style="margin:0">Fullness uses confirmed bookings, or staff-recorded entries if higher. Walk-ins are not counted.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/panchang.js') }}"></script>{% endblock %}

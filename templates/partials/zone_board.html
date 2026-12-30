@@ -1,0 +1,31 @@
+<div class="zb" id="zoneBoard" data-api="{{ url_for('api_zones') }}" data-interval="10">
+  <noscript><p class="notice">The live crowd board needs JavaScript. Please enable it in your browser.</p></noscript>
+  <div class="zb-top">
+    <div id="zbEntry" class="zb-entry zb-open" role="status"><b>Entry:</b> loading...</div>
+    <p class="small muted" id="zbUpdated" aria-live="polite" style="margin:0">Loading live crowd...</p>
+  </div>
+  <p class="notice" id="zbNotice">
+    <strong>Live counts come only from ticket QR scans.</strong>
+    Walk-in devotees are not counted and zone capacities are demo settings, so this is not official attendance.
+  </p>
+  <div id="zbAlerts" aria-live="polite"></div>
+
+  <h2>Zones right now</h2>
+  <div class="zb-cards" id="zbCards"></div>
+  <p class="zb-key small muted">
+    <span class="crowd crowd-low"><i></i>Green: under 60% full</span>
+    <span class="crowd crowd-moderate"><i></i>Orange: 60% to 84%</span>
+    <span class="crowd crowd-high"><i></i>Red: 85% or more</span>
+  </p>
+
+  <div class="grid g2" style="margin-top:1.6rem;align-items:start">
+    <section class="card"><h3>Utilisation by zone</h3><div id="zbBars"></div></section>
+    <section class="card"><h3>Crowd distribution</h3><div id="zbDonut"></div></section>
+  </div>
+  <section class="card" style="margin-top:1.2rem"><h3>People inside today</h3><div id="zbTrend"></div></section>
+
+  <section class="card maroon" style="margin-top:1.2rem" id="zbRecoCard">
+    <h3>{{ 'Recommendations to redirect crowds' if staff_view else 'Tips for your visit' }}</h3>
+    <div id="zbReco"></div>
+  </section>
+</div>

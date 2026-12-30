@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import status_pill %}
+{% block title %}Ticket #{{ b.id }}{% endblock %}
+{% block content %}
+<article class="pass {{ 'pass-void' if b.status != 'confirmed' or b.checked_in_at }}">
+  <div class="pass-top">
+    <p class="kn" style="margin:0">{{ '' }}ಶ್ರೀ ಬನಶಂಕರಿ ಅಮ್ಮ</p>
+    <h1>Darshan ticket #{{ b.id }}</h1>
+    <span class="demo-chip">Demonstration ticket. Not an official temple pass.</span>
+  </div>
+  <div class="pass-mid">
+    {% if b.status == 'confirmed' %}
+      <div class="qr-box">{{ qr|safe }}</div>
+      <p class="small muted" style="margin-bottom:.4rem">Show this code at the entrance. If the camera cannot read it, staff can type this code:</p>
+      <span class="token" id="tok">{{ b.token }}</span>
+      {% if b.checked_in_at %}<div><span class="used-stamp">USED {{ b.checked_in_at|fmt_dt }}</span></div>{% endif %}
+    {% else %}
+      <p style="margin:1.5rem 0"><strong>This booking is {{ b.status|replace('_',' ') }}.</strong> The ticket is no longer valid.</p>
+    {% endif %}
+  </div>
+  <div class="pass-cut"></div>
+  <div class="pass-bot">
+    {% if b.status == 'confirmed' %}<h3 style="margin:0 0 .5rem;font-size:1.05rem">Booking confirmed: payment receipt</h3>{% endif %}
+    <dl class="facts" style="margin:0">
+      <dt>Devotee</dt><dd>{{ b.devotee }}</dd>
+      <dt>Date</dt><dd>{{ b.slot_date|fmt_date }}</dd>
+      <dt>Slot</dt><dd>{{ b.start_time|fmt_time }} to {{ b.end_time|fmt_time }}</dd>
+      <dt>Visitors</dt><dd>{{ b.visitors }}</dd>
+      <dt>Annaprasadam</dt><dd>{{ 'Included' if b.annaprasadam else 'Not selected' }}</dd>
+      <dt>Demo payment</dt><dd>{{ status_pill(b.pay_status) }} ₹{{ b.amount_inr }}</dd>
+      {% if b.txn_ref %}<dt>Transaction ID</dt><dd><code>{{ b.txn_ref }}</code></dd>{% endif %}
+      {% if b.method %}<dt>Method</dt><dd>{{ b.method }} (simulated)</dd>{% endif %}
+      {% if b.paid_at %}<dt>Paid at</dt><dd>{{ b.paid_at|fmt_dt }}</dd>{% endif %}
+    </dl>
+    {% if b.status == 'confirmed' %}
+    <h3 style="margin:1rem 0 .3rem;font-size:1.05rem">Visit status: {{ progress.label }}</h3>
+    <p class="small muted" style="margin:0 0 .4rem">The same QR is scanned at each checkpoint.</p>
+    <ol class="small" style="margin:0;padding-left:1.2rem">
+      {% for s in progress.steps %}
+      <li>Checkpoint {{ s.n }}: {{ s.name }} &ndash;
+        {% if s.state == 'done' %}<strong>Done</strong> {{ s.at|fmt_dt }}{% elif s.state == 'skipped' %}<span class="muted">Not applicable (Annaprasadam not selected)</span>{% else %}<span class="muted">Pending</span>{% endif %}</li>
+      {% endfor %}
+    </ol>
+    {% if user.role == 'devotee' %}
+    {% set q = queue_for(b.id) %}
+    {% if q %}<p class="small" style="margin:.8rem 0 0"><strong>Queue:</strong> you are number {{ q.position }} ({{ q.groups_ahead }} group{{ 's' if q.groups_ahead != 1 }} ahead, {{ q.people_ahead }} people) at the {{ q.zone_name }}. Estimated wait about {{ q.wait_minutes }} minutes. This is an estimate.</p>{% endif %}
+    <p class="small no-print" style="margin:.6rem 0 0"><a href="{{ url_for('emergency_page') }}">Need help? Request assistance</a>{% if progress.label.startswith('EXITED') %} &middot; <a href="{{ url_for('feedback_page', booking_id=b.id) }}">Rate your visit</a>{% endif %}</p>
+    {% endif %}
+    {% endif %}
+  </div>
+</article>
+<div class="row no-print" style="justify-content:center;margin-bottom:2rem">
+  <button class="btn" type="button" onclick="window.print()">Print ticket</button>
+  <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">My bookings</a>
+</div>
+{% endblock %}

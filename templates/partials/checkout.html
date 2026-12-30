@@ -1,0 +1,27 @@
+{# The one simulated checkout window, shared by darshan and seva booking. Expects `checkout`. #}
+<dialog class="checkout" id="checkout" open aria-labelledby="checkoutTitle">
+  <div class="demo-ribbon">DEMONSTRATION PAYMENT: NO REAL MONEY</div>
+  <div class="checkout-body">
+    <p class="checkout-temple">Sri Banashankari Amma Temple, Bengaluru</p>
+    <h2 id="checkoutTitle">Payment</h2>
+    {% with msgs = get_flashed_messages(category_filter=['error']) %}{% for m in msgs %}<p class="flash flash-error" role="alert">{{ m }}</p>{% endfor %}{% endwith %}
+    <dl class="facts">{% for k, v in checkout.rows %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>
+    <p class="amount">₹{{ checkout.amount }}<small>{{ checkout.amount_label or 'TOTAL PAYABLE (SIMULATED)' }}</small></p>
+    <p class="small muted">{{ checkout.note }} We never ask for card, UPI or bank details.</p>
+    <form method="post" action="{{ checkout.action }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <fieldset class="pay-methods"><legend>Payment method</legend>
+        <label><input type="radio" name="method" value="upi" checked> UPI</label>
+        <label><input type="radio" name="method" value="card"> Debit / credit card</label>
+        <label><input type="radio" name="method" value="netbanking"> Net banking</label>
+      </fieldset>
+      <label class="small"><input type="checkbox" name="simulate_failure" value="1"> Demo test: make this payment fail</label>
+      {% if checkout.seconds_left is defined %}<p class="small" id="holdMsg" data-seconds="{{ checkout.seconds_left }}">Your places are held for {{ checkout.hold_minutes }} minutes: <strong id="holdClock"></strong> left.</p>{% endif %}
+      <div class="row checkout-actions">
+        <button class="btn btn-saffron" type="submit" name="action" value="pay" id="payBtn">Pay Now ₹{{ checkout.amount }}</button>
+        <button class="btn btn-ghost" type="submit" name="action" value="cancel">Cancel</button>
+        <a class="small" href="{{ url_for('dashboard') }}">Decide later</a>
+      </div>
+    </form>
+  </div>
+</dialog>

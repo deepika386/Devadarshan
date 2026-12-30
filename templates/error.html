@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ code }}{% endblock %}
+{% block content %}
+<div class="container errpage">
+  <div class="code">{{ code }}</div>
+  <h1 style="font-size:1.6rem">{{ {400:'That did not go through', 403:'Staff only', 404:'We could not find that page'}.get(code, 'Something went wrong') }}</h1>
+  <p class="muted">{{ message }}</p>
+  <p><a class="btn" href="{{ url_for('home') }}">Back to the temple page</a></p>
+</div>
+{% endblock %}

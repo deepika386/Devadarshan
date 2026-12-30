@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import status_pill %}
+{% block title %}My bookings{% endblock %}
+{% block content %}
+{% macro booking_card(b) %}
+<article class="card">
+  <div class="row between">
+    <h3 style="margin:0">{{ b.slot_date|fmt_date }}</h3>
+    {{ status_pill(b.status) }}
+  </div>
+  <p style="margin:.4rem 0 .2rem"><strong>{{ b.start_time|fmt_time }} to {{ b.end_time|fmt_time }}</strong> &middot; {{ b.visitors }} visitor{{ 's' if b.visitors != 1 }}</p>
+  <p class="small muted" style="margin:0 0 .8rem">
+    Payment: {{ status_pill(b.pay_status) }} (demo, ₹{{ b.amount_inr }})
+    {% if b.txn_ref %}&middot; <code>{{ b.txn_ref }}</code>{% endif %}
+    {% if b.annaprasadam %}<br>Annaprasadam included{% endif %}
+    {% if b.release_reason == 'no_show' %}<br>Released: not checked in within the grace period{% endif %}
+    {% if b.checked_in_at %}<br>Entry recorded {{ b.checked_in_at|fmt_dt }}{% endif %}
+  </p>
+  <div class="row">
+    {% if b.status == 'confirmed' %}<a class="btn btn-sm" href="{{ url_for('ticket', booking_id=b.id) }}">View QR ticket</a>{% endif %}
+    {% if b.status == 'pending_payment' %}<a class="btn btn-saffron btn-sm" href="{{ url_for('pay', booking_id=b.id) }}">Complete demo payment</a>{% endif %}
+    {% if b.can_cancel %}
+    <form class="inline-form" method="post" action="{{ url_for('cancel', booking_id=b.id) }}" data-confirm="Cancel this booking? The places will be released.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn-danger btn-sm" type="submit">Cancel booking</button>
+    </form>
+    {% endif %}
+  </div>
+</article>
+{% endmacro %}
+<div class="container page-head">
+  <div class="row between"><h1>My bookings</h1><a class="btn btn-saffron" href="{{ url_for('book') }}">Book a darshan slot</a></div>
+  <p>Namaskara, {{ user.name }}. Your upcoming visits and past bookings are listed here.</p>
+</div>
+<div class="container section" style="padding-top:1rem">
+  <div class="grid g2" style="margin-bottom:1.8rem">
+    {% include "partials/emergency_panel.html" %}
+    {% include "partials/notif_panel.html" %}
+  </div>
+  {% if waitlist %}
+  <h2>Waiting list</h2>
+  <div class="grid g3" style="margin-bottom:1.6rem">
+    {% for w in waitlist %}
+    <article class="card {{ 'offer-card' if w.status == 'offered' }}">
+      <h3 style="margin:0 0 .3rem">{{ w.slot_date|fmt_date }}</h3>
+      <p style="margin:0 0 .4rem"><strong>{{ w.start_time|fmt_time }} to {{ w.end_time|fmt_time }}</strong> &middot; {{ w.visitors }} visitor{{ 's' if w.visitors != 1 }}{% if w.annaprasadam %} &middot; Annaprasadam{% endif %}</p>
+      {% if w.status == 'offered' %}
+      <p class="small"><strong>A place opened up and is held for you until {{ w.offer_expires_at[11:16] }}.</strong> Complete the demo payment to confirm it.</p>
+      <div class="row"><a class="btn btn-saffron btn-sm" href="{{ url_for('pay', booking_id=w.booking_id) }}">Complete demo payment</a>
+      {% else %}
+      <p class="small muted">You are number {{ w.position }} in the queue. If a place opens up, it is held for you here.</p>
+      <div class="row">
+      {% endif %}
+        <form class="inline-form" method="post" action="{{ url_for('waitlist_leave', entry_id=w.id) }}" data-confirm="Leave the waiting list for this slot?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-ghost btn-sm" type="submit">{{ 'Decline offer' if w.status == 'offered' else 'Leave list' }}</button></form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <h2>Upcoming</h2>
+  {% if upcoming %}
+  <div class="grid g3">{% for b in upcoming %}{{ booking_card(b) }}{% endfor %}</div>
+  {% else %}
+  <div class="card"><p style="margin:0">You have no upcoming bookings. <a href="{{ url_for('forecast') }}">Check the crowd forecast</a>, then <a href="{{ url_for('book') }}">pick a slot</a>.</p></div>
+  {% endif %}
+  {% if sevas %}
+  <h2 style="margin-top:2.2rem">Seva bookings</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Seva</th><th>Date</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for s in sevas %}
+      <tr><td>{{ s.seva_name }}<br><span class="small muted">{{ s.devotee_name }}</span></td><td>{{ s.seva_date|fmt_date }}</td><td>₹{{ s.amount_inr }}</td>
+          <td>{{ status_pill(s.status) }}</td>
+          <td>{% if s.status == 'confirmed' %}<a href="{{ url_for('seva_receipt', booking_id=s.id) }}">Receipt</a>{% elif s.status == 'pending_payment' %}<a href="{{ url_for('seva_pay', booking_id=s.id) }}">Pay now</a>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+  {% if history %}
+  <h2 style="margin-top:2.2rem">Past and closed</h2>
+  <div class="grid g3">{% for b in history %}{{ booking_card(b) }}{% endfor %}</div>
+  {% endif %}
+</div>
+{% endblock %}

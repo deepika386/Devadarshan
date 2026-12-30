@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import badge, estimate_note %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Plan your darshan{% endblock %}
+{% block content %}
+{% include "partials/icon_sprite.html" %}
+<section class="hero {{ 'has-photo' if hero_photo }}">
+  <div class="container">
+    <div>
+      <p class="kn-title kn">{{ temple.name_kn }}</p>
+      <h1>{{ temple.name }}</h1>
+      <div class="hero-actions">
+        <a class="btn btn-saffron" href="{{ url_for('book') }}">Book a darshan slot</a>
+        <a class="btn btn-ghost" href="{{ url_for('forecast') }}">See the crowd forecast</a>
+      </div>
+    </div>
+    <div class="hero-art">
+      <img class="gopuram" src="{{ url_for('static', filename='img/gopuram.svg') }}" alt="Illustration of a gopuram, the temple tower">
+      {% include "partials/diya.html" %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2>Today at the temple</h2>
+    <span class="ornament"></span>
+    {% if festival_today %}
+    <div class="festival-banner"><strong>{{ festival_today.name }} today.</strong> Expect more devotees than usual.</div>
+    {% endif %}
+    {{ estimate_note() }}
+    <div class="table-wrap" style="margin-top:1rem">
+      <table>
+        <thead><tr><th>Slot</th><th>Estimated crowd</th><th>Places left (demo capacity)</th><th>Entries recorded</th></tr></thead>
+        <tbody>
+        {% for r in today_rows %}
+          <tr {% if r.ended %}style="opacity:.55"{% endif %}>
+            <td>{{ r.start_time|fmt_time }} to {{ r.end_time|fmt_time }}{% if r.ended %} <span class="muted small">(over)</span>{% endif %}</td>
+            <td>{{ badge(r.estimate.category) }}</td>
+            <td>{{ r.remaining }} of {{ r.capacity }}</td>
+            <td>{{ r.checked_in }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0" id="temple">
+  <div class="container">
+    <h2>Temple at a glance</h2>
+    <span class="ornament"></span>
+    <p class="glance-intro">Sri Banashankari Amma Temple is one of Bengaluru's best-loved shrines of the Divine Mother. Devotees come to seek her protection and blessings, and the temple is so much a part of city life that the whole neighbourhood carries its name.</p>
+    <div class="grid g3 glance">
+      <article class="card">
+        {{ icon('lotus') }}
+        <h3>The Goddess</h3>
+        <p>Banashankari Amma is worshipped as a form of Goddess Parvati, known as Shakambari, the Mother who nourishes all with the gifts of the earth. Tuesdays, Fridays and Sundays are especially dear to her devotees, many of whom light lamps in lemon rinds during Rahu Kalam.</p>
+      </article>
+      <article class="card">
+        {{ icon('temple') }}
+        <h3>History and location</h3>
+        <p>The present temple dates to approximately <strong>1915</strong>.</p>
+        <p>{{ temple.address }}</p>
+        <p class="small muted">{{ temple.getting_there }}</p>
+      </article>
+      <article class="card">
+        {{ icon('lamp') }}
+        <h3>Opening hours</h3>
+        {% for t in temple.timings %}<p class="hours"><span>{{ t.label|replace(' darshan', '') }}</span><strong>{{ t.hours|replace('am', 'AM')|replace('pm', 'PM')|replace(' to ', ' – ') }}</strong></p>{% endfor %}
+        <p class="small muted">Hours can change on festival days.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0" id="sevas">
+  <div class="container">
+    <h2>Darshan traditions &amp; poojas</h2>
+    <span class="ornament"></span>
+    <p>Poojas and sevas listed for this temple, with published prices. Anyone can browse; log in only when you book.</p>
+    <p class="abhisheka-time">{{ icon('kalasha') }}<span><strong>Abhisheka schedule:</strong> {{ abhisheka_hours }}</span></p>
+    <div class="seva-tabs" id="sevaTabs" aria-label="Seva categories" hidden>
+      {% for c in seva_groups %}<button type="button" data-tab="{{ c.key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ c.name }} <span>{{ c.sevas|length }}</span></button>{% endfor %}
+    </div>
+    {% for c in seva_groups %}
+    <div class="seva-group" data-group="{{ c.key }}">
+      <h3>{{ c.name }}</h3>
+      <div class="seva-grid">
+        {% for s in c.sevas %}
+        <article class="seva-card">
+          <div class="seva-head">{{ icon(s.icon) }}<div><h4>{{ s.name }}</h4><p class="kn">{{ s.kn }}</p></div></div>
+          <p>{{ s.desc }}</p>
+          {% if s.note %}<p class="seva-note">{{ s.note }}</p>{% endif %}
+          <div class="seva-foot">
+            <strong class="seva-price">₹{{ "{:,}".format(s.price) }}</strong>
+            {% if s.online %}<a class="btn btn-saffron btn-sm" href="{{ url_for('seva_book', key=s.key) }}" aria-label="Book Seva: {{ s.name }}">Book Seva</a>
+            {% else %}<span class="small muted">At the temple counter</span>{% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+    <p class="small muted">Names and prices follow the Karnataka HRCE listing for this temple. Descriptions are general explanations of each ritual; the temple's own practice may differ. Prices and schedules can change.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="container grid g2">
+    <div class="card maroon">
+      <h2>Upcoming festivals</h2>
+      <ul class="fest-list">
+        {% for f in festivals %}
+        <li>
+          <span class="fest-date" style="color:var(--gold-pale);border-color:var(--gold)">{{ f.start|fmt_short_date }}{% if f.end != f.start %}<br>to {{ f.end|fmt_short_date }}{% endif %}</span>
+          <span><strong>{{ f.name }}</strong><br><span class="small" style="color:#e9d9b4">{{ f.note }}</span></span>
+        </li>
+        {% else %}<li>No festival dates on file. Add them in <code>data/festivals.json</code>.</li>{% endfor %}
+      </ul>
+    </div>
+    <div class="card outlook" id="outlook">
+      {% set o = outlook %}
+      <h2>{{ "Today's Crowd Outlook" if o.date == today else "Crowd Outlook" }}</h2>
+      <form method="get" action="{{ url_for('home') }}#outlook" class="row outlook-date">
+        <label for="outlookDate">Date</label>
+        <input type="date" id="outlookDate" name="date" value="{{ o.date.isoformat() }}" min="{{ today.isoformat() }}" max="{{ o.last_day.isoformat() }}">
+        <button class="btn btn-ghost btn-sm" type="submit">Show</button>
+        <span class="small muted">{{ o.date|fmt_date }}</span>
+      </form>
+      <div class="outlook-grid">
+        <div class="ol-tile"><span>Estimated crowd level</span><strong>{{ badge(o.level) }}</strong></div>
+        <div class="ol-tile"><span>Expected peak hours</span>
+          {% if o.peak %}<strong>{{ o.peak[0].start_time|fmt_time }} to {{ o.peak[0].end_time|fmt_time }}</strong>
+          {% if o.peak|length > 1 %}<small>also {% for r in o.peak[1:] %}{{ r.start_time|fmt_time }}{{ ', ' if not loop.last }}{% endfor %}</small>{% endif %}
+          {% else %}<strong>Not available</strong>{% endif %}</div>
+        <div class="ol-tile"><span>Recommended visit</span>
+          {% if o.quiet %}<strong>{{ o.quiet.start_time|fmt_time }} to {{ o.quiet.end_time|fmt_time }}</strong><small>{{ o.quiet.estimate.category }} estimate, {{ o.quiet.remaining }} places left</small>
+          {% else %}<strong>No quieter slot open</strong><small>Try another date</small>{% endif %}</div>
+        <div class="ol-tile"><span>Slot capacity</span>
+          <strong>{{ o.rows[0].capacity if o.rows else 0 }} per slot</strong>
+          <ul class="ol-slots">{% for r in o.rows %}<li {% if r.ended %}class="over"{% endif %}><span>{{ r.start_time|fmt_time }}</span><span>{% if r.ended %}over{% else %}{{ r.remaining }} left{% endif %}</span></li>{% endfor %}</ul></div>
+      </div>
+      <p class="small muted">Estimates from this app's bookings, check-ins and calendar rules, not live attendance. Capacity is a demo setting.{% if o.demo %} Includes seeded demonstration bookings.{% endif %}</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/home.js') }}"></script>{% endblock %}

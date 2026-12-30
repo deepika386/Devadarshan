@@ -1,0 +1,23 @@
+{# DEMO DATA controls. Static (not auto-refreshed) so its confirm dialogs keep working. #}
+{% set di = demo_info() %}
+<section class="card demo-panel" aria-labelledby="demoTitle">
+  <div class="row between"><h2 id="demoTitle" style="margin:0">Demonstration data</h2>
+    <span class="src-tag demo-tag">{{ 'DEMO DATA LOADED' if di.loaded else 'NO DEMO DATA' }}</span></div>
+  {% if di.loaded %}
+  <p class="small" style="margin:.5rem 0">Seeded {{ di.seeded_at|fmt_dt }} for {{ di.anchor|fmt_date }}: <strong>{{ di.devotees }}</strong> demo devotees, <strong>{{ di.bookings }}</strong> bookings,
+    <strong>{{ di.checkins }}</strong> check-ins, <strong>{{ di.feedback }}</strong> ratings, <strong>{{ di.emergencies }}</strong> emergency requests, <strong>{{ di.notifications }}</strong> notifications.
+    Real records alongside: {{ di.genuine_devotees }} devotees, {{ di.genuine_bookings }} bookings. Demo records carry <b>(DEMO)</b> in the name and are never real temple attendance.</p>
+  <p class="small muted" style="margin:0 0 .6rem">The "live" crowd, queue and open emergencies shown today come from this demo data (a banner says so on those pages). It is rebuilt automatically when the app starts on a new day.
+    Demo devotees can log in (for example <code>{{ di.accounts[0] if di.accounts }}</code> / <code>{{ di.password }}</code>); demo staff cannot.</p>
+  {% else %}
+  <p class="small" style="margin:.5rem 0">{{ 'Demo data was removed and will not be loaded again automatically.' if di.disabled else 'No demonstration data is loaded.' }} Loading creates sample devotees, bookings, scans, zone occupancy, queue, no-shows, a waiting list, emergencies, feedback and notifications, all labelled DEMO.</p>
+  {% endif %}
+  <div class="row">
+    <form class="inline-form" method="post" action="{{ url_for('demo_reseed') }}" data-confirm="{{ 'Rebuild the demo data? Only demo records are replaced; real users and bookings are not touched.' if di.loaded else 'Load the demo data now?' }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-saffron btn-sm" type="submit">{{ 'Reseed demo data' if di.loaded else 'Load demo data' }}</button></form>
+    {% if di.loaded %}
+    <form class="inline-form" method="post" action="{{ url_for('demo_reset') }}" data-confirm="Remove all demo data? Real users, bookings and settings are kept.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-danger btn-sm" type="submit">Remove demo data</button></form>
+    {% endif %}
+  </div>
+</section>

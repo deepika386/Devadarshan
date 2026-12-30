@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import status_pill %}
+{% block title %}Seva receipt #{{ b.id }}{% endblock %}
+{% block content %}
+<article class="pass {{ 'pass-void' if b.status != 'confirmed' }}">
+  <div class="pass-top">
+    <p class="kn" style="margin:0">ಶ್ರೀ ಬನಶಂಕರಿ ಅಮ್ಮ</p>
+    <h1>Seva receipt #{{ b.id }}</h1>
+    <span class="demo-chip">Demonstration receipt. Not issued by the temple.</span>
+  </div>
+  <div class="pass-bot">
+    <p><strong>{% if b.status == 'confirmed' %}Seva booking confirmed.{% else %}This booking is {{ b.status|replace('_',' ') }}. No seva is booked.{% endif %}</strong></p>
+    <dl class="facts">
+      <dt>Seva</dt><dd>{{ b.seva_name }}</dd>
+      <dt>Date</dt><dd>{{ b.seva_date|fmt_date }}</dd>
+      <dt>Devotee</dt><dd>{{ b.devotee_name }}</dd>
+      <dt>Mobile</dt><dd>{{ b.phone }}</dd>
+      <dt>Gotra / nakshatra</dt><dd>{{ b.gotra or 'Not given' }}</dd>
+      <dt>Amount</dt><dd>₹{{ b.amount_inr }} (simulated)</dd>
+      {% if b.txn_ref %}<dt>Transaction ID</dt><dd><code>{{ b.txn_ref }}</code></dd>
+      <dt>Method</dt><dd>{{ b.pay_method }}</dd>
+      <dt>Paid at</dt><dd>{{ b.paid_at|fmt_dt }}</dd>{% endif %}
+    </dl>
+    <p class="small muted">This receipt is not a darshan entry ticket.</p>
+  </div>
+</article>
+<div class="row no-print" style="justify-content:center;margin-bottom:2rem">
+  <button class="btn" type="button" onclick="window.print()">Print receipt</button>
+  <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">My bookings</a>
+</div>
+{% endblock %}

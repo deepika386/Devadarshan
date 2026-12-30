@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import badge, day_chips, estimate_note %}
+{% block title %}Book a darshan slot{% endblock %}
+{% block content %}
+<div class="container page-head">
+  <h1>Book a darshan slot</h1>
+  <p>Choose a date and a slot. Slots marked <em>Calmer pick</em> are the quietest ones still open that day, according to our estimate.</p>
+</div>
+<div class="container section" style="padding-top:.5rem">
+  {{ day_chips(strip, sel, 'book') }}
+  {% if festival %}<div class="festival-banner"><strong>{{ festival.name }}</strong>: {{ festival.note }}</div>{% endif %}
+  {% include "partials/panchang_mini.html" %}
+  <form method="post" action="{{ url_for('book') }}" id="bookForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="date" value="{{ sel.isoformat() }}">
+    <h2>{{ sel|fmt_date }}</h2>
+    <fieldset style="border:0;padding:0;margin:0">
+      <legend class="sr-only">Time slots for {{ sel|fmt_date }}</legend>
+      <div class="slots">
+        {% for r in rows %}
+        {% set full = r.remaining == 0 %}
+        {% if full and not r.ended %}<div class="wl-btn-wrap">{% endif %}
+        <label class="slot">
+          <input type="radio" name="slot_id" value="{{ r.id }}" data-anna-left="{{ anna_left[r.id] }}" required {% if r.ended or full %}disabled{% endif %}>
+          <span class="slot-body">
+            <span class="slot-time">{{ r.start_time|fmt_time }} to {{ r.end_time|fmt_time }}</span>
+            <span class="slot-meta">
+              {{ badge(r.estimate.category) }}
+              <span class="small">{% if r.ended %}Slot over{% elif full %}Full{% else %}{{ r.remaining }} places left{% endif %}</span>
+            </span>
+            <span class="bar-track" aria-hidden="true"><span class="bar-fill crowd-{{ r.estimate.category|lower }}-f" style="width:{{ [ (r.confirmed + r.held) * 100 // r.capacity, 4 ]|max }}%"></span></span>
+            {% if r.id in picks %}<span class="tag-pick">Calmer pick</span>{% endif %}
+          </span>
+        </label>
+        {% if full and not r.ended %}
+          <button class="btn btn-ghost btn-sm" type="submit" formaction="{{ url_for('waitlist_join') }}" formnovalidate name="waitlist_slot" value="{{ r.id }}">Join waiting list</button>
+        </div>{% endif %}
+        {% endfor %}
+      </div>
+    </fieldset>
+    <div class="book-bar no-print">
+      <div class="row">
+        <label for="visitors">Visitors</label>
+        <select id="visitors" name="visitors">{% for n in range(1, max_visitors + 1) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}</select>
+      </div>
+      <div class="row">
+        <label for="annaprasadam"><input type="checkbox" id="annaprasadam" name="annaprasadam" value="1"> Include Annaprasadam</label>
+        <span class="small" id="annaNote" style="color:var(--gold-pale)" hidden></span>
+      </div>
+      <div>Demo amount: <span class="demo-total" id="demoTotal" data-rate="{{ demo_rate }}">₹{{ demo_rate }}</span>
+        <span class="small" style="color:var(--gold-pale)"> (demonstration only)</span></div>
+      <button class="btn btn-saffron" type="submit">Book Darshan</button>
+    </div>
+  </form>
+  <div style="margin-top:1.4rem">{{ estimate_note() }}</div>
+  <p class="small muted">Places and capacity shown are a demo setting for this prototype, not the temple's real capacity. Unpaid bookings hold their places for {{ hold_minutes }} minutes.</p>
+</div>
+{% if checkout %}{% include "partials/checkout.html" %}{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/book.js') }}"></script>
+<script src="{{ url_for('static', filename='js/panchang.js') }}"></script>
+{% if checkout %}<script src="{{ url_for('static', filename='js/pay.js') }}"></script>{% endif %}{% endblock %}

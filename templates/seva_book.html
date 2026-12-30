@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Book {{ seva.name }}{% endblock %}
+{% block content %}
+<div class="mid" style="margin:2.8rem auto 2rem">
+  <div class="card">
+    <h1 style="font-size:1.6rem">{{ seva.name }}</h1>
+    <p class="kn muted" style="margin:0">{{ seva.kn }}</p>
+    <p>{{ seva.desc }}</p>
+    {% if seva.note %}<p class="notice">{{ seva.note }}</p>{% endif %}
+    <p class="amount">₹{{ seva.price }}<small>PUBLISHED SEVA PRICE. PAYMENT HERE IS SIMULATED</small></p>
+    <form method="post" action="{{ url_for('seva_book', key=seva.key) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="field"><label for="devotee_name">Devotee name</label>
+        <input id="devotee_name" name="devotee_name" required minlength="2" maxlength="80" value="{{ form.devotee_name }}"></div>
+      <div class="field"><label for="phone">Mobile number</label>
+        <input id="phone" name="phone" type="tel" required pattern="[6-9][0-9]{9}" value="{{ form.phone }}"></div>
+      <div class="field"><label for="gotra">Gotra / nakshatra (optional)</label>
+        <input id="gotra" name="gotra" maxlength="80" value="{{ form.gotra }}"></div>
+      <div class="field"><label for="seva_date">Seva date</label>
+        <input id="seva_date" name="seva_date" type="date" required min="{{ lo.isoformat() }}" max="{{ hi.isoformat() }}" value="{{ form.seva_date }}"></div>
+      <div class="row">
+        <button class="btn btn-saffron" type="submit">Continue to payment</button>
+        <a class="btn btn-ghost" href="{{ url_for('home', _anchor='sevas') }}">Back to sevas</a>
+      </div>
+    </form>
+    <p class="small muted">Booking here does not reserve anything with the temple. Confirm the date and time at the temple.</p>
+  </div>
+</div>
+{% if checkout %}{% include "partials/checkout.html" %}{% endif %}
+{% endblock %}
+{% block scripts %}{% if checkout %}<script src="{{ url_for('static', filename='js/pay.js') }}"></script>{% endif %}{% endblock %}

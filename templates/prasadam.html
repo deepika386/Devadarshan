@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Annaprasadam{% endblock %}
+{% block content %}
+<div class="container page-head">
+  <div class="row between"><h1>Annaprasadam</h1>
+    <div class="row"><a class="btn btn-ghost" href="{{ url_for('zones_page') }}">Zone dashboard</a><a class="btn btn-saffron" href="{{ url_for('verify_page') }}">Verify tickets</a></div></div>
+  <p>Reservations, collection and capacity for Annaprasadam, by booking slot. Capacities are demo settings. Counts are people, from DevaDarshan bookings and QR scans only.</p>
+</div>
+<div class="container section" style="padding-top:.5rem">
+  <form class="filters" method="get">
+    <div class="field"><label for="date">Date</label><input id="date" name="date" type="date" value="{{ day.isoformat() }}"></div>
+    <button class="btn btn-sm" type="submit">Show</button>
+  </form>
+
+  {% for a in alerts %}
+  <div class="zb-alert zb-alert-{{ a.level }}"><strong>{{ 'At capacity: ' if a.level == 'full' else 'Nearly full: ' }}</strong>{{ a.text }}</div>
+  {% endfor %}
+
+  <div class="grid g4" style="margin-top:1rem">
+    <div class="card stat"><b>{{ totals.reserved }}</b><span>people with Annaprasadam reserved</span></div>
+    <div class="card stat"><b>{{ totals.collected }}</b><span>collected ({{ totals.collected_percent|round|int }}%)</span></div>
+    <div class="card stat"><b>{{ totals.pending }}</b><span>pending collection</span></div>
+    <div class="card stat"><b>{{ area.occupancy }} / {{ area.capacity }}</b><span>in the Annaprasadam area now ({{ area.label }})</span></div>
+  </div>
+  <p class="small muted">The Annaprasadam area has its own live occupancy and capacity (set on the <a href="{{ url_for('zones_page') }}">zone dashboard</a>), separate from the reservation capacity below.
+    "Pending" = reserved and not yet collected (includes people who have not arrived).</p>
+
+  <h2 style="margin-top:1.8rem">Collection by time slot, {{ day|fmt_date }}</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Slot</th><th>Collection time</th><th>Capacity</th><th>Reserved</th><th>Awaiting payment</th><th>Collected</th><th>Pending</th><th>Inside now</th><th>Reserved %</th></tr></thead>
+      <tbody>
+      {% for s in stats %}
+      <tr>
+        <td style="white-space:nowrap">{{ s.start|fmt_time }} to {{ s.end|fmt_time }}</td>
+        <td class="small">{% if s.collect_from %}{{ s.collect_from|fmt_time }} to {{ s.collect_until|fmt_time }}{% else %}<span class="muted">No limit</span>{% endif %}</td>
+        <td>{{ s.capacity }}</td><td>{{ s.reserved }}</td><td>{{ s.held }}</td><td>{{ s.collected }}</td><td>{{ s.pending }}</td><td>{{ s.inside }}</td>
+        <td style="min-width:8rem">{{ s.percent|round|int }}%
+          {% if s.status == 'full' %}<span class="pill pill-cancelled">Full</span>{% elif s.status == 'approaching' %}<span class="pill pill-pending">Nearly full</span>{% endif %}
+          <span class="bar-track" aria-hidden="true"><span class="bar-fill {{ 'crowd-high-f' if s.status == 'full' else 'crowd-moderate-f' if s.status == 'approaching' }}" style="width:{{ [s.percent, 100]|min }}%"></span></span></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9" class="muted">No slots for this date.</td></tr>
+      {% endfor %}
+      </tbody>
+      <tfoot><tr><td><strong>Total</strong></td><td></td><td>{{ totals.capacity }}</td><td>{{ totals.reserved }}</td><td>{{ totals.held }}</td><td>{{ totals.collected }}</td><td>{{ totals.pending }}</td><td>{{ totals.inside }}</td><td>{{ totals.percent|round|int }}%</td></tr></tfoot>
+    </table>
+  </div>
+
+  {% if is_admin %}
+  <h2 style="margin-top:2rem">Capacity and collection timings</h2>
+  <form method="post" action="{{ url_for('prasadam_config_save') }}" class="card cfg-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <p class="small muted">Capacity = how many people can reserve Annaprasadam in that slot (each date). Collection time = when that slot's groups may enter the Annaprasadam area; leave both empty for no limit.
+      Lowering a capacity never cancels existing reservations. Devotees who try to add Annaprasadam to a full slot are told, and can still book without it.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Slot</th><th>Capacity (people)</th><th>Collect from</th><th>Collect until</th></tr></thead>
+      <tbody>
+      {% for start, end, w in slots %}
+      <tr><td>{{ start|fmt_time }} to {{ end|fmt_time }}</td>
+        <td><input type="number" min="0" max="1000" name="cap_{{ start }}" value="{{ cfg[start].capacity }}" aria-label="Capacity {{ start }}"></td>
+        <td><input type="time" name="from_{{ start }}" value="{{ cfg[start].collect_from or '' }}" aria-label="Collect from {{ start }}"></td>
+        <td><input type="time" name="until_{{ start }}" value="{{ cfg[start].collect_until or '' }}" aria-label="Collect until {{ start }}"></td></tr>
+      {% endfor %}
+      </tbody></table></div>
+    <div class="inline-fields" style="margin-top:1rem">
+      <div class="field"><label for="alert_percent">Alert when reservations reach (%)</label><input id="alert_percent" name="alert_percent" type="number" min="50" max="99" value="{{ alert_percent }}"></div>
+      <button class="btn btn-saffron" type="submit">Save settings</button>
+    </div>
+  </form>
+  {% else %}<p class="small muted" style="margin-top:1.4rem">Only admins can change capacity and collection timings.</p>{% endif %}
+  <p class="small muted" style="margin-top:1rem">Who can collect: only confirmed, paid bookings that were checked in at the Main Entrance, chose Annaprasadam, and have not collected yet. Duplicate, out-of-order and released or cancelled tickets are refused at the scan.</p>
+</div>
+{% endblock %}

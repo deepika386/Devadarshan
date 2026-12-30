@@ -1,0 +1,37 @@
+{% from "partials/macros.html" import badge %}
+{% if ml and ml_model %}
+<section class="card" style="margin-bottom:1.4rem" id="mlForecast" aria-labelledby="mlTitle">
+  <div class="row between">
+    <h2 id="mlTitle" style="margin:0">Predicted footfall, next 14 days</h2>
+    <span class="src-tag src-{{ 'actual' if ml_model.mode == 'actual' else 'simulated' }}">{{ ml_model.label }}</span>
+  </div>
+  <p class="{{ 'notice' if ml_model.mode == 'actual' else 'sim-banner' }}" style="margin:.8rem 0">
+    <strong>Machine-learning estimate, not live attendance.</strong> {{ ml_model.statement }}
+    Counts are ticket holders who enter the temple (capacity {{ ml_model.categories.capacity }} a day); walk-in devotees are not counted.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date</th><th>Predicted visitors</th><th>Crowd</th><th>Booked so far</th><th>What moves the number</th></tr></thead>
+      <tbody>
+      {% for d in ml.values() %}
+      <tr>
+        <td style="white-space:nowrap"><a href="{{ url_for('forecast', date=d.date.isoformat()) }}">{{ d.date|fmt_date }}</a></td>
+        <td><strong>{{ d.predicted }}</strong><br><span class="small muted">likely {{ d.low }} to {{ d.high }}</span></td>
+        <td>{{ badge(d.category) }}</td>
+        <td>{{ d.booked }}<br><span class="small muted">usual by now: {{ d.usual_booked }}</span></td>
+        <td class="drv">
+          {% if d.festival %}<b>{{ d.festival }}</b> · {% endif %}
+          {% for v in d.drivers if v.visitors|abs >= 5 %}{{ v.label }} <b class="{{ 'pos' if v.visitors > 0 else 'neg' }}">{{ '%+d' % v.visitors }}</b>{{ ' · ' if not loop.last }}{% endfor %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="small muted" style="margin:.8rem 0 0">
+    Crowd level: under {{ (ml_model.categories.low_below * 100)|round|int }}% of daily capacity is Low, up to {{ (ml_model.categories.high_from * 100)|round|int }}% Moderate, above that High.
+    "Likely" is an about-80% range. Numbers are relative to a baseline Monday with no festival and no bookings. Festival information comes from data/festivals.json and ends in January 2027.
+    {% if user and user.role in ('admin','staff') %}<a href="{{ url_for('forecast_accuracy_page') }}">See how accurate it has been</a>.{% endif %}
+  </p>
+</section>
+{% endif %}

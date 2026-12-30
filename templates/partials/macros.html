@@ -1,0 +1,31 @@
+{% macro badge(category) -%}
+<span class="crowd crowd-{{ category|lower }}"><i aria-hidden="true"></i>{{ category }}</span>
+{%- endmacro %}
+
+{% macro status_pill(code) -%}
+{%- set labels = {'pending_payment': 'Awaiting demo payment', 'confirmed': 'Confirmed', 'cancelled': 'Cancelled', 'expired': 'Hold expired',
+                  'success': 'Demo paid', 'pending': 'Demo unpaid', 'refunded_demo': 'Demo refunded'} -%}
+<span class="pill pill-{{ code }}">{{ labels.get(code, code) }}</span>
+{%- endmacro %}
+
+{% macro day_chips(strip, sel, endpoint) -%}
+<nav class="day-strip" aria-label="Choose a date">
+  {% for d in strip %}
+  <a class="day-chip {{ 'is-active' if d.date == sel }} edge-{{ d.category|lower }}" href="{{ url_for(endpoint, date=d.date.isoformat()) }}"
+     {% if d.date == sel %}aria-current="date"{% endif %}>
+    <span class="dc-wd">{{ d.date.strftime('%a') }}</span>
+    <span class="dc-day">{{ d.date.strftime('%d') }}</span>
+    <span class="dc-mon">{{ d.date.strftime('%b') }}</span>
+    <span class="dc-cat">{{ d.category }}{% if d.festival %}<b class="dc-fest" title="{{ d.festival.name }}"></b>{% endif %}</span>
+  </a>
+  {% endfor %}
+</nav>
+{%- endmacro %}
+
+{% macro estimate_note() -%}
+<p class="notice">
+  <strong>These are estimates, not live attendance.</strong>
+  No official live crowd feed or API is available for this temple. Levels are worked out from the weekday, time of day,
+  known festival dates, and bookings and check-ins recorded in DevaDarshan. Walk-in devotees are not counted.
+</p>
+{%- endmacro %}

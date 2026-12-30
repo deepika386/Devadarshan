@@ -1,0 +1,234 @@
+{# Complete admin overview. Rendered with admin_overview() and refreshed by static/js/admin_live.js (fragment: /admin/overview). #}
+{% set o = admin_overview() %}
+{% macro demotag() %}{% if o.demo_note %}<span class="src-tag demo-tag" title="Includes seeded demonstration records">includes DEMO DATA</span>{% endif %}{% endmacro %}
+{% macro lvl(pct) %}{{ 'high' if pct >= 85 else 'moderate' if pct >= 60 else 'low' }}{% endmacro %}
+<div class="ov-head row between">
+  <h2 style="margin:0">Live overview</h2>
+  <span class="small muted" id="ovUpdated">Updated {{ o.now.strftime('%I:%M:%S %p').lstrip('0').lower() }} &middot; refreshes automatically every 15 seconds</span>
+</div>
+
+{% set gl = o.glance %}
+{% macro split(x) %}{{ x.real }} real{% if x.demo %}, {{ x.demo }} demo{% endif %}{% endmacro %}
+<h3 style="margin:1rem 0 .2rem">Today at a glance</h3>
+<p class="small muted" style="margin:0 0 .6rem">Every number is counted from the booking, payment, check-in, emergency and Annaprasadam records. Genuine and DEMO records are shown separately.</p>
+<div class="grid g3 glance">
+  <div class="card stat"><b>{{ gl.bookings.total }}</b><span>Total bookings today<br><small>{{ split(gl.bookings) }}. {{ gl.bookings_closed.total }} cancelled or expired not counted.</small></span></div>
+  <div class="card stat"><b>{{ gl.checked_in.total }}</b><span>People checked in today<br><small>{{ split(gl.checked_in) }}</small></span></div>
+  <div class="card stat"><b>{{ gl.pending.total }}</b><span>Pending bookings (awaiting payment)<br><small>{{ split(gl.pending) }}</small></span></div>
+  <div class="card stat"><b>Rs {{ gl.collection.total }}</b><span>Today's total collection (demo payments)<br><small>Rs {{ gl.collection.real }} real, Rs {{ gl.collection.demo }} demo. Payments here are simulated, not real money.</small></span></div>
+  <div class="card stat {{ 'ov-high' if gl.emergencies.total }}"><b>{{ gl.emergencies.total }}</b><span>Active emergencies<br><small>{{ split(gl.emergencies) }}</small></span></div>
+  <div class="card stat"><b>{{ gl.meals.total }}</b><span>Annaprasadam meals served today<br><small>{{ split(gl.meals) }}</small></span></div>
+</div>
+<div class="row glance-actions" style="margin-top:.8rem;flex-wrap:wrap;gap:.5rem">
+  <a class="btn btn-sm" href="{{ url_for('admin_bookings') }}">Manage bookings</a>
+  <a class="btn btn-sm btn-ghost" href="{{ url_for('verify_page') }}">Verify tickets</a>
+  <a class="btn btn-sm btn-ghost" href="{{ url_for('zones_page') }}">Zone dashboard and gate control</a>
+  <a class="btn btn-sm btn-ghost" href="{{ url_for('emergency_admin') }}">Emergency requests</a>
+  <a class="btn btn-sm btn-ghost" href="{{ url_for('prasadam_page') }}">Annaprasadam</a>
+  <a class="btn btn-sm btn-ghost" href="{{ url_for('noshow_page') }}">No-shows</a>
+</div>
+<div class="grid g2" style="margin-top:1rem;align-items:start">
+  <div class="card"><h3>Recent bookings</h3>
+    <div class="table-wrap"><table><thead><tr><th>ID</th><th>Devotee</th><th>Slot</th><th>People</th><th>Status</th></tr></thead><tbody>
+    {% for r in gl.recent_bookings %}<tr><td><a href="{{ url_for('admin_booking_detail', booking_id=r.id) }}">#{{ r.id }}</a></td>
+      <td>{{ r.name }}{% if r.is_demo %} <span class="src-tag demo-tag">DEMO</span>{% endif %}</td><td>{{ r.slot_date|fmt_short_date }} {{ r.start_time|fmt_time }}</td><td>{{ r.visitors }}</td>
+      <td><span class="pill pill-{{ r.shown }}">{{ r.shown|replace('_',' ') }}</span></td></tr>
+    {% else %}<tr><td colspan="5" class="muted">No bookings yet.</td></tr>{% endfor %}
+    </tbody></table></div></div>
+  <div class="card"><h3>Recent payments</h3>
+    <div class="table-wrap"><table><thead><tr><th>Transaction</th><th>Booking</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+    {% for r in gl.recent_payments %}<tr><td class="small">{{ r.txn_ref or '-' }}{% if r.is_demo is defined and r.name %}<br>{{ r.name }}{% endif %}</td>
+      <td><a href="{{ url_for('admin_booking_detail', booking_id=r.booking_id) }}">#{{ r.booking_id }}</a></td><td>Rs {{ r.amount_inr }}</td>
+      <td><span class="pill pill-{{ r.status }}">{{ 'refunded (demo)' if r.status == 'refunded_demo' else r.status }}</span>{% if r.is_demo %} <span class="src-tag demo-tag">DEMO</span>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="4" class="muted">No payments yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+    <p class="small muted" style="margin:.4rem 0 0">All payments in this project are simulated demonstration payments.</p></div>
+</div>
+<p class="small muted" style="margin:.4rem 0 0">Current crowd status, active emergency alerts and today's Annaprasadam status are shown below.</p>
+
+<div class="grid g4" style="margin-top:1rem">
+  <div class="card stat"><b>{{ o.totals.devotees }}</b><span>registered devotees ({{ o.totals.devotees_real }} real, {{ o.totals.devotees_demo }} demo)</span></div>
+  <div class="card stat"><b>{{ o.totals.bookings }}</b><span>bookings in total ({{ o.totals.bookings_real }} real, {{ o.totals.bookings_demo }} demo)</span></div>
+  <div class="card stat ov-{{ lvl(o.main.percent) }}"><b>{{ o.main.inside }} / {{ o.main.capacity }}</b><span>main temple occupancy now ({{ o.main.percent|round|int }}%)</span></div>
+  <div class="card stat ov-{{ lvl(o.anna_zone.percent) }}"><b>{{ o.anna_zone.occupancy }} / {{ o.anna_zone.capacity }}</b><span>Annaprasadam area now ({{ o.anna_zone.percent|round|int }}%)</span></div>
+</div>
+
+<div class="grid g3" style="margin-top:1.2rem;align-items:stretch">
+  <div class="card ov-load ov-{{ o.load.level }}">
+    <h3>Crowd Load Score</h3>
+    <div class="ov-score">{{ o.load.score }}<small>/100</small></div>
+    <p style="margin:.2rem 0"><span class="crowd crowd-{{ o.load.level }}"><i></i>{{ o.load.label }}</span></p>
+    <p class="small muted" style="margin:.4rem 0 0">Fullest zone: {{ o.load.max_zone }} ({{ o.load.max_percent|round|int }}%). Overall {{ o.load.overall_percent|round|int }}% of zone capacity.</p>
+    <details class="small"><summary>How it is worked out</summary>{{ o.load.formula }} This is this project's own index, not an official measure.</details>
+  </div>
+  <div class="card">
+    <h3>Gate control</h3>
+    <p><span class="zb-entry zb-{{ o.entry.mode }}"><b>Entry:</b> {{ o.entry.label }}</span></p>
+    <p class="small" style="margin:.3rem 0">
+      {% if o.entry.mode == 'delay' %}Reopens automatically in {{ (o.entry.remaining_seconds // 60) }} min.{% elif o.entry.mode == 'slow' %}Limit {{ o.entry.slow_limit }} people per {{ o.entry.slow_window_minutes }} min.{% elif o.entry.mode == 'pause' %}No groups are being admitted.{% else %}Groups are admitted normally (a full zone still holds groups outside).{% endif %}
+      {% if o.entry.note %}<br>Note: {{ o.entry.note }}{% endif %}</p>
+    <a class="btn btn-sm btn-ghost" href="{{ url_for('zones_page') }}">Change gate control</a>
+  </div>
+  <div class="card">
+    <h3>Entries and exits today</h3>
+    <div class="ov-pair"><div><b>{{ o.flow.entries }}</b><span>people entered<br>({{ o.flow.entries_groups }} groups)</span></div>
+      <div><b>{{ o.flow.exits }}</b><span>people exited<br>({{ o.flow.exits_groups }} groups)</span></div>
+      <div><b>{{ o.flow.inside }}</b><span>inside now</span></div></div>
+    <p class="small muted" style="margin:.5rem 0 0">{{ o.flow.last_hour }} entered in the last hour. {{ o.flow.scans }} scans today, {{ o.flow.rejected }} rejected.</p>
+  </div>
+</div>
+
+{% for a in o.alerts %}
+<div class="zb-alert zb-alert-{{ a.level }}" style="margin-top:.8rem"><strong>{{ 'At capacity: ' if a.level == 'full' else 'Approaching capacity: ' }}</strong>{{ a.message }}</div>
+{% endfor %}
+{% for a in o.prasadam.alerts %}
+<div class="zb-alert zb-alert-{{ a.level }}" style="margin-top:.8rem"><strong>Annaprasadam:</strong> {{ a.text }}</div>
+{% endfor %}
+
+<h2 style="margin-top:2rem">Zone-wise crowd {{ demotag() }}</h2>
+<div class="grid g2" style="align-items:start">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Zone</th><th>People</th><th>Capacity</th><th>Utilisation</th><th>Level</th></tr></thead>
+    <tbody>
+    {% for z in o.zones %}
+    <tr><td>{{ z.name }}</td><td>{{ z.occupancy }}</td><td>{{ z.capacity }}</td>
+        <td style="min-width:9rem"><div class="bar-track"><span class="bar-fill crowd-{{ z.level }}-f" style="width:{{ [z.percent, 100]|min }}%"></span></div><span class="small">{{ z.percent|round|int }}%</span></td>
+        <td><span class="crowd crowd-{{ z.level }}"><i></i>{{ 'Full' if z.status == 'full' else z.label }}</span></td></tr>
+    {% endfor %}
+    </tbody></table></div>
+  <div class="card"><h3>Crowd distribution</h3>
+    <div class="dist" role="img" aria-label="Share of people by zone">
+      {% for d in o.snap.distribution if d.visitors %}<span style="flex:{{ d.visitors }}" class="dist-{{ loop.index }}" title="{{ d.name }}: {{ d.visitors }} people ({{ d.share }}%)"></span>{% endfor %}
+    </div>
+    <ul class="zb-legend">{% for d in o.snap.distribution %}<li><i class="zb-swatch dist-{{ loop.index }}"></i>{{ d.name }}: <b>{{ d.visitors }}</b> ({{ d.share|round|int }}%)</li>{% endfor %}</ul>
+  </div>
+</div>
+<section class="card" style="margin-top:1.2rem"><h3>People inside today</h3>{{ o.trend }}</section>
+
+<h2 style="margin-top:2rem">Queue and waiting list {{ demotag() }}</h2>
+<div class="grid g2" style="align-items:start">
+  <div class="card"><h3>Queue now</h3>
+    <p class="small">{{ o.queue.count }} group{{ 's' if o.queue.count != 1 }} ({{ o.queue.people }} people) waiting at the entrance or queue area. Estimated wait: average {{ o.queue.avg_wait }} min, longest {{ o.queue.max_wait }} min
+      (groups ahead x {{ o.queue.per_group }} min per group: an estimate).</p>
+    {% if o.queue.groups %}
+    <div class="table-wrap"><table><thead><tr><th>#</th><th>Group</th><th>Where</th><th>People</th><th>Est. wait</th></tr></thead><tbody>
+      {% for q in o.queue.groups %}<tr><td>{{ q.position }}</td><td>#{{ q.booking_id }} {{ q.name }}</td><td>{{ q.zone_name }}</td><td>{{ q.visitors }}</td><td>{{ q.wait_minutes }} min</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<p class="muted small" style="margin:0">Nobody is waiting right now.</p>{% endif %}
+  </div>
+  <div class="card"><h3>Waiting list ({{ o.waitlist_total }})</h3>
+    {% if o.waitlist %}
+    <div class="table-wrap"><table><thead><tr><th>Slot</th><th>Waiting</th><th>Offered</th><th>People</th></tr></thead><tbody>
+      {% for w in o.waitlist %}<tr><td>{{ w.slot_date|fmt_short_date }} {{ w.start|fmt_time }}</td><td>{{ w.waiting }}</td><td>{{ w.offered }}</td><td>{{ w.people }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<p class="muted small" style="margin:0">No active waiting-list entries. They appear when a slot is full.</p>{% endif %}
+    <p class="small" style="margin:.6rem 0 0"><a href="{{ url_for('noshow_page') }}">No-shows and waiting list in detail</a></p>
+  </div>
+</div>
+
+<h2 style="margin-top:2rem">Annaprasadam {{ demotag() }}</h2>
+<div class="grid g4">
+  <div class="card stat"><b>{{ o.prasadam.totals.reserved }}</b><span>people reserved today ({{ o.prasadam.totals.percent|round|int }}% of capacity)</span></div>
+  <div class="card stat"><b>{{ o.prasadam.totals.collected }}</b><span>collected ({{ o.prasadam.totals.collected_percent|round|int }}%)</span></div>
+  <div class="card stat"><b>{{ o.prasadam.totals.pending }}</b><span>pending collection</span></div>
+  <div class="card stat"><b>{{ o.prasadam.totals.inside }}</b><span>inside the area now</span></div>
+</div>
+<div class="table-wrap" style="margin-top:1rem"><table>
+  <thead><tr><th>Slot today</th><th>Reserved</th><th>Capacity</th><th>Used</th><th>Collected</th><th>Pending</th></tr></thead><tbody>
+  {% for s in o.prasadam.stats %}<tr><td>{{ s.start|fmt_time }} to {{ s.end|fmt_time }}</td><td>{{ s.reserved }}</td><td>{{ s.capacity }}</td>
+    <td style="min-width:8rem"><div class="bar-track"><span class="bar-fill crowd-{{ lvl(s.percent) }}-f" style="width:{{ [s.percent,100]|min }}%"></span></div><span class="small">{{ s.percent|round|int }}%</span></td>
+    <td>{{ s.collected }}</td><td>{{ s.pending }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if o.prasadam.week %}
+<p class="small muted" style="margin:.8rem 0 .3rem">Last 7 days, reserved vs collected (people):</p>
+<div class="ov-bars">{% set mx = o.prasadam.week|map(attribute='reserved')|max or 1 %}
+  {% for w in o.prasadam.week %}<div class="ov-bar" title="{{ w.day }}: {{ w.collected }} collected of {{ w.reserved }} reserved"><span class="ov-b1" style="height:{{ (w.reserved / mx * 100)|round }}%"></span><span class="ov-b2" style="height:{{ (w.collected / mx * 100)|round }}%"></span><small>{{ w.day[8:] }}</small></div>{% endfor %}
+</div>
+<p class="small muted" style="margin:.2rem 0 0"><i class="zb-swatch ov-b1"></i>reserved <i class="zb-swatch ov-b2"></i>collected &middot; <a href="{{ url_for('prasadam_page') }}">Annaprasadam management</a></p>
+{% endif %}
+
+<h2 style="margin-top:2rem">No-show statistics {{ demotag() }}</h2>
+<div class="grid g4">
+  <div class="card stat"><b>{{ o.noshow.resolved }}</b><span>bookings with a known outcome</span></div>
+  <div class="card stat"><b>{{ o.noshow.no_shows }}</b><span>no-shows</span></div>
+  <div class="card stat"><b>{{ ((o.noshow.rate * 100)|round(1)) ~ '%' if o.noshow.rate is not none else 'n/a' }}</b><span>no-show rate{{ '' if o.noshow.ready else ' (not enough history yet)' }}</span></div>
+  <div class="card stat"><b>{{ o.released_today }}</b><span>released today (grace {{ o.noshow_cfg.grace_minutes }} min)</span></div>
+</div>
+{% if o.noshow.by.weekday %}
+<div class="grid g2" style="margin-top:1rem;align-items:start">
+  <div class="card"><h3>No-show rate by weekday</h3>
+    {% for w in o.noshow.by.weekday %}<div class="bar-row"><span>{{ w.value[:3] }}</span><div class="fb-bar"><i style="width:{{ [(w.rate * 100 * 3), 100]|min }}%"></i></div><b>{{ (w.rate * 100)|round|int }}%</b></div>{% endfor %}
+    <p class="small muted" style="margin:.4rem 0 0">Bar is scaled so 33% fills it.</p></div>
+  <div class="card"><h3>Recently released</h3>
+    {% if o.recent_releases %}<ul class="nt-list compact">{% for r in o.recent_releases %}<li class="nt"><b>#{{ r.id }}</b> {{ r.name }}, {{ r.visitors }} visitor{{ 's' if r.visitors != 1 }}<br><span class="small muted">{{ r.slot_date|fmt_short_date }} {{ r.start_time|fmt_time }}, released {{ r.released_at|fmt_dt }}</span></li>{% endfor %}</ul>{% else %}<p class="muted small">None yet.</p>{% endif %}</div>
+</div>
+{% endif %}
+
+<h2 style="margin-top:2rem">Emergency assistance</h2>
+<div class="grid g4">
+  <div class="card stat {{ 'ov-high' if o.emergency.counts.urgent }}"><b>{{ o.emergency.counts.urgent }}</b><span>urgent</span></div>
+  <div class="card stat"><b>{{ o.emergency.counts.pending }}</b><span>pending</span></div>
+  <div class="card stat"><b>{{ o.emergency.counts.assigned }}</b><span>assigned</span></div>
+  <div class="card stat"><b>{{ o.emergency.total }}</b><span>requests in history</span></div>
+</div>
+{% for r in o.emergency.active %}
+<div class="zb-alert {{ 'zb-alert-full' if r.urgent else 'zb-alert-approaching' }}" style="margin-top:.6rem">
+  {% if r.urgent %}<strong>URGENT</strong> {% endif %}<strong>{{ r.kind_label }}</strong> #{{ r.id }} <span class="pill pill-emg-{{ r.status|lower }}">{{ r.status }}</span>
+  {{ r.devotee }} &middot; {{ r.zone_name or 'zone not known' }}{% if r.booking_id %} &middot; booking #{{ r.booking_id }}{% endif %} &middot; waiting {{ r.age_minutes }} min</div>
+{% endfor %}
+<p class="small" style="margin:.6rem 0 0"><a href="{{ url_for('emergency_admin') }}">Open emergency requests and history</a></p>
+
+<h2 style="margin-top:2rem">Predicted versus actual footfall</h2>
+<div class="card">
+  <div class="row between"><h3 style="margin:0">Visitors per day: last 21 days and the next 7</h3>
+    <span class="src-tag {{ 'src-actual' if o.pva.source == 'actual' else 'src-simulated' }}">{{ 'Real attendance records' if o.pva.source == 'actual' else 'SIMULATED history (demonstration)' }}</span></div>
+  {{ o.pva.chart }}
+  <p class="small muted" style="margin:.2rem 0 .6rem"><i class="zb-swatch lc-pred-sw"></i>Predicted <i class="zb-swatch lc-act-sw"></i>Actual (visitors checked in at the Main Entrance). Days after today are forecasts only.</p>
+  {% if o.pva.summary %}
+  <div class="grid g4">
+    <div class="card stat"><b>{{ o.pva.summary.accuracy ~ '%' if o.pva.summary.accuracy is not none else 'n/a' }}</b><span>prediction accuracy</span></div>
+    <div class="card stat"><b>{{ o.pva.summary.mae }}</b><span>mean absolute error (visitors)</span></div>
+    <div class="card stat"><b>{{ o.pva.summary.mape ~ '%' if o.pva.summary.mape is not none else 'n/a' }}</b><span>mean % error</span></div>
+    <div class="card stat"><b>{{ o.pva.summary.category_hit }}%</b><span>crowd level called correctly ({{ o.pva.summary.days }} days)</span></div>
+  </div>
+  {% else %}<p class="muted">No past day has both a forecast and a recorded attendance yet.</p>{% endif %}
+  <p class="small muted" style="margin:.6rem 0 0">Model: {{ o.pva.model.label }}. <a href="{{ url_for('forecast_accuracy_page') }}">Prediction accuracy dashboard</a></p>
+</div>
+
+<h2 style="margin-top:2rem">Daily, weekly and monthly analytics</h2>
+<div class="grid g2" style="align-items:start">
+  <div class="card"><h3>Last 14 days (visitors entered)</h3>
+    <div class="ov-bars">
+      {% for d in o.daily %}<div class="ov-bar" title="{{ d.day }}: {{ d.entries }} entered, {{ d.booked }} booked ({{ d.source }})"><span class="ov-b2 src-{{ d.source }}" style="height:{{ (d.entries / o.daily_max * 100)|round }}%"></span><small>{{ d.day[8:] }}</small></div>{% endfor %}
+    </div>
+    <div class="table-wrap" style="margin-top:.8rem"><table><thead><tr><th>Day</th><th>Booked</th><th>Entered</th><th>Exited</th><th>Cancelled</th><th>Source</th></tr></thead><tbody>
+      {% for d in o.daily[::-1][:7] %}<tr><td>{{ d.day|fmt_short_date }}</td><td>{{ d.booked }}</td><td>{{ d.entries }}</td><td>{{ d.exits }}</td><td>{{ d.cancelled }}</td><td><span class="src-tag src-{{ 'actual' if d.source == 'real' else 'simulated' }}">{{ d.source }}</span></td></tr>{% endfor %}
+    </tbody></table></div></div>
+  <div class="card"><h3>Weekly (week starting Monday)</h3>
+    <div class="table-wrap"><table><thead><tr><th>Week</th><th>Days</th><th>Booked</th><th>Entered</th><th>Avg/day</th><th>Source</th></tr></thead><tbody>
+      {% for w in o.weekly[::-1] %}<tr><td>{{ w.period|fmt_short_date }}</td><td>{{ w.days }}</td><td>{{ w.booked }}</td><td>{{ w.entries }}</td><td>{{ w.avg }}</td><td><span class="src-tag src-{{ 'actual' if w.source == 'real' else 'simulated' }}">{{ w.source }}</span></td></tr>{% endfor %}
+    </tbody></table></div>
+    <h3 style="margin-top:1rem">Monthly</h3>
+    <div class="table-wrap"><table><thead><tr><th>Month</th><th>Days</th><th>Booked</th><th>Entered</th><th>Avg/day</th><th>Source</th></tr></thead><tbody>
+      {% for m in o.monthly[::-1] %}<tr><td>{{ m.period }}</td><td>{{ m.days }}</td><td>{{ m.booked }}</td><td>{{ m.entries }}</td><td>{{ m.avg }}</td><td><span class="src-tag src-{{ 'actual' if m.source == 'real' else 'simulated' }}">{{ m.source }}</span></td></tr>{% endfor %}
+    </tbody></table></div>
+    <p class="small muted" style="margin:.5rem 0 0">"simulated" and "demo" rows are demonstration data, not real temple attendance.</p>
+  </div>
+</div>
+
+<h2 style="margin-top:2rem">Feedback and ratings {{ demotag() }}</h2>
+{% if o.feedback.total %}
+<div class="grid g4">
+  <div class="card stat"><b>{{ '%.2f'|format(o.feedback.average) }}</b><span>average rating (of 5)</span></div>
+  <div class="card stat"><b>{{ o.feedback.total }}</b><span>ratings received</span></div>
+  <div class="card stat"><b>{{ o.feedback.satisfied_pct }}%</b><span>rated 4 or 5</span></div>
+  <div class="card stat {{ 'ov-high' if o.feedback.unhappy }}"><b>{{ o.feedback.unhappy }}</b><span>low ratings (1 or 2)</span></div>
+</div>
+<div class="grid g2" style="margin-top:1rem;align-items:start">
+  <div class="card"><h3>Rating distribution</h3>
+    {% for i in [5,4,3,2,1] %}<div class="bar-row"><span>{{ i }} star{{ 's' if i != 1 }}</span><div class="fb-bar"><i style="width:{{ (o.feedback.distribution[i] / o.feedback.max_dist * 100)|round }}%"></i></div><b>{{ o.feedback.distribution[i] }}</b></div>{% endfor %}
+    <p class="small muted" style="margin:.5rem 0 0">Queue {{ '%.1f'|format(o.feedback.queue_avg) if o.feedback.queue_avg else 'n/a' }} &middot; facilities {{ '%.1f'|format(o.feedback.facilities_avg) if o.feedback.facilities_avg else 'n/a' }} &middot; <a href="{{ url_for('feedback_admin') }}">Feedback analytics</a></p></div>
+  <div class="card"><h3>Latest comments</h3>
+    <ul class="nt-list compact">{% for f in o.feedback.comments[:4] %}<li class="nt"><b>{{ f.rating }}/5</b> {{ f.name }}<br><span class="small">&ldquo;{{ f.comment }}&rdquo;</span></li>{% else %}<li class="muted small">No comments yet.</li>{% endfor %}</ul></div>
+</div>
+{% else %}<div class="notice">No feedback has been submitted yet.</div>{% endif %}

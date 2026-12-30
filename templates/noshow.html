@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}No-shows and waiting list{% endblock %}
+{% block content %}
+<div class="container page-head">
+  <div class="row between"><h1>No-shows and waiting list</h1><a class="btn btn-saffron" href="{{ url_for('verify_page') }}">Verify tickets</a></div>
+  <p>Bookings whose group has not arrived, automatic release after a grace period, and the waiting list for full slots. Everything here comes from real bookings and check-ins recorded in DevaDarshan.</p>
+</div>
+<div class="container section" style="padding-top:.5rem">
+  <h2>Release settings</h2>
+  <div class="card">
+    <p class="small muted" style="margin-top:0">A confirmed booking that has not been checked in is released <strong>{{ settings.grace_minutes }} minutes</strong> after its slot starts
+      (or after it was confirmed, if that is later). Checked-in bookings are never released. The demo payment is not refunded for a no-show.
+      Released places go to the waiting list first. Automatic release is <strong>{{ 'on' if settings.auto_release else 'off' }}</strong>.</p>
+    {% if is_admin %}
+    <form method="post" action="{{ url_for('noshow_settings_save') }}" class="inline-fields">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="field"><label for="grace_minutes">Grace period (minutes)</label><input id="grace_minutes" name="grace_minutes" type="number" min="5" max="180" value="{{ settings.grace_minutes }}"></div>
+      <div class="field"><label for="offer_minutes">Waiting-list offer time (minutes)</label><input id="offer_minutes" name="offer_minutes" type="number" min="5" max="240" value="{{ settings.offer_minutes }}"></div>
+      <div class="field"><label for="auto_release"><input id="auto_release" type="checkbox" name="auto_release" value="1" {{ 'checked' if settings.auto_release }}> Release automatically</label></div>
+      <button class="btn btn-saffron btn-sm" type="submit">Save</button>
+    </form>
+    <form method="post" action="{{ url_for('noshow_run') }}" style="margin-top:.8rem">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn-ghost btn-sm" type="submit">Run release now</button>
+      <span class="small muted">It also runs by itself whenever pages load and before every ticket scan.</span>
+    </form>
+    {% endif %}
+  </div>
+
+  <h2 style="margin-top:2rem">Not arrived yet</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Booking</th><th>Devotee</th><th>Slot</th><th>Visitors</th><th>Release at</th><th>State</th></tr></thead>
+    <tbody>
+    {% for n in not_arrived %}
+    <tr><td>#{{ n.id }}</td><td>{{ n.name }}</td><td>{{ n.slot_date|fmt_short_date }}, {{ n.start_time|fmt_time }} to {{ n.end_time|fmt_time }}</td><td>{{ n.visitors }}</td>
+      <td>{{ n.release_at.strftime('%I:%M %p').lstrip('0').lower() }}</td>
+      <td>{% if n.window_ended %}<span class="muted">Window ended, no check-in (counted as no-show)</span>{% elif n.overdue %}<span class="pill pill-pending">Past grace period</span>{% else %}<span class="pill pill-success">Within grace period</span>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="6" class="muted">Everyone whose slot has started has arrived, or no slot has started yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+
+  <h2 style="margin-top:2rem">No-show trends</h2>
+  {% if profile.resolved == 0 %}
+  <p class="notice">No finished bookings yet, so there is nothing to analyse. Trends appear as bookings are completed.</p>
+  {% else %}
+  <div class="grid g3">
+    <div class="card stat"><b>{{ profile.resolved }}</b><span>finished paid bookings</span></div>
+    <div class="card stat"><b>{{ profile.no_shows }}</b><span>did not arrive</span></div>
+    <div class="card stat"><b>{{ (profile.rate * 100)|round(1) }}%</b><span>no-show rate</span></div>
+  </div>
+  {% if not profile.ready %}<p class="notice" style="margin-top:1rem">Estimates per booking need at least {{ profile.needed }} finished bookings; there are {{ profile.resolved }}. The rates below are shown for information only and are based on very few bookings.</p>{% endif %}
+  <div class="grid g2" style="margin-top:1rem;align-items:start">
+    {% for f, items in profile.by.items() %}
+    <div class="card"><h3>{{ profile.factor_labels[f] }}</h3>
+      <table><thead><tr><th>Value</th><th>Bookings</th><th>No-shows</th><th>Rate</th></tr></thead><tbody>
+      {% for i in items %}<tr><td>{{ i.value }}</td><td>{{ i.bookings }}</td><td>{{ i.no_shows }}</td><td>{{ (i.rate * 100)|round|int }}%</td></tr>{% endfor %}
+      </tbody></table></div>
+    {% endfor %}
+  </div>
+  {% if profile.trend %}
+  <h3 style="margin-top:1.2rem">Weekly trend</h3>
+  <div class="table-wrap"><table><thead><tr><th>Week starting</th><th>Bookings</th><th>No-shows</th><th>Rate</th></tr></thead><tbody>
+    {% for t in profile.trend %}<tr><td>{{ t.week|fmt_short_date }}</td><td>{{ t.bookings }}</td><td>{{ t.no_shows }}</td><td>{{ (t.rate * 100)|round|int }}%</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% endif %}
+  {% endif %}
+
+  <h2 style="margin-top:2rem">Upcoming bookings and no-show risk</h2>
+  <p class="small muted">Risk = the average past no-show rate of bookings like this one (same weekday, slot, group size and how far ahead it was booked). An estimate from this app's own history, not a certainty.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Booking</th><th>Devotee</th><th>Slot</th><th>Visitors</th><th>Estimated no-show chance</th></tr></thead>
+    <tbody>
+    {% for u in upcoming %}
+    <tr><td>#{{ u.id }}</td><td>{{ u.name }}</td><td>{{ u.slot_date|fmt_short_date }}, {{ u.start_time|fmt_time }}</td><td>{{ u.visitors }}</td>
+      <td>{% if u.risk is not none %}<span class="risk-{{ u.band }}">{{ u.band }}</span> ({{ (u.risk * 100)|round|int }}%){% else %}<span class="muted">Not enough history</span>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">No upcoming confirmed bookings.</td></tr>{% endfor %}
+    </tbody></table></div>
+
+  <h2 style="margin-top:2rem">Waiting lists</h2>
+  {% for key, entries in queues.items() %}
+  <h3>{{ key[0]|fmt_date }}, {{ key[1]|fmt_time }} to {{ key[2]|fmt_time }}</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Devotee</th><th>Visitors</th><th>Annaprasadam</th><th>Joined</th><th>Status</th></tr></thead>
+    <tbody>{% for e in entries %}
+    <tr><td>{{ loop.index }}</td><td>{{ e.name }}</td><td>{{ e.visitors }}</td><td>{{ 'Yes' if e.annaprasadam else 'No' }}</td><td>{{ e.created_at|fmt_dt }}</td>
+      <td>{% if e.status == 'offered' %}<span class="pill pill-pending">Place offered, until {{ e.offer_expires_at[11:16] }}</span>{% else %}<span class="pill pill-success">Waiting</span>{% endif %}</td></tr>
+    {% endfor %}</tbody></table></div>
+  {% else %}<p class="muted">Nobody is on a waiting list.</p>{% endfor %}
+
+  <h2 style="margin-top:2rem">Recently released</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Booking</th><th>Devotee</th><th>Slot</th><th>Visitors</th><th>Released</th></tr></thead>
+    <tbody>{% for r in released %}
+    <tr><td>#{{ r.id }}</td><td>{{ r.name }}</td><td>{{ r.slot_date|fmt_short_date }}, {{ r.start_time|fmt_time }}</td><td>{{ r.visitors }}</td><td>{{ r.released_at|fmt_dt }}</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">Nothing released yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+</div>
+{% endblock %}

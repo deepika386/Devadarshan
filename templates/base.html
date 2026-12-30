@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}DevaDarshan{% endblock %} | Sri Banashankari Amma Temple</title>
+  <meta name="description" content="Plan your darshan at Sri Banashankari Amma Temple, Bengaluru: slot booking, crowd estimates and QR tickets (demonstration project).">
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+Kannada:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container bar">
+    <a class="brand" href="{{ url_for('home') }}">
+      <img src="{{ url_for('static', filename='img/favicon.svg') }}" alt="" width="42" height="42">
+      <span><b>DevaDarshan</b><small class="kn">ಬನಶಂಕರಿ ಅಮ್ಮ</small></span>
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="nav" id="navToggle">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      {% set ep = request.endpoint %}
+      <a href="{{ url_for('home') }}" {% if ep == 'home' %}aria-current="page"{% endif %}>Temple</a>
+      <a href="{{ url_for('forecast') }}" {% if ep == 'forecast' %}aria-current="page"{% endif %}>Crowd forecast</a>
+      <a href="{{ url_for('live_page') }}" {% if ep == 'live_page' %}aria-current="page"{% endif %}>Live crowd</a>
+      <a href="{{ url_for('panchang_page') }}" {% if ep == 'panchang_page' %}aria-current="page"{% endif %}>Panchang</a>
+      {% if not user or user.role == 'devotee' %}
+      <a href="{{ url_for('book') }}" {% if ep == 'book' %}aria-current="page"{% endif %}>Book darshan</a>
+      {% endif %}
+      {% if user %}
+        {% if user.role == 'devotee' %}<a href="{{ url_for('dashboard') }}" {% if ep == 'dashboard' %}aria-current="page"{% endif %}>My bookings</a>{% endif %}
+        {% if user.role == 'admin' %}<a href="{{ url_for('admin_dashboard') }}" {% if ep == 'admin_dashboard' %}aria-current="page"{% endif %}>Admin</a>{% endif %}
+        {% if user.role in ('admin','staff') %}<a href="{{ url_for('verify_page') }}" {% if ep == 'verify_page' %}aria-current="page"{% endif %}>Verify tickets</a>{% endif %}
+        {% if user.role in ('admin','staff') %}<a href="{{ url_for('zones_page') }}" {% if ep == 'zones_page' %}aria-current="page"{% endif %}>Zones</a>{% endif %}
+        {% if user.role in ('admin','staff') %}<a href="{{ url_for('emergency_admin') }}" {% if ep == 'emergency_admin' %}aria-current="page"{% endif %}>Emergency{% if emg_counts and emg_counts.open %} <span class="badge-count {{ 'badge-urgent' if emg_counts.urgent }}">{{ emg_counts.open }}</span>{% endif %}</a>{% endif %}
+        <a href="{{ url_for('notifications_page') }}" id="bell" {% if ep == 'notifications_page' %}aria-current="page"{% endif %}>Notifications{% if notif_unread %} <span class="badge-count" id="bellCount">{{ notif_unread }}</span>{% endif %}</a>
+        <span class="who">{{ user.name.split()[0] }}</span>
+        <form class="inline-form" method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="linklike" type="submit">Log out</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('login') }}" {% if ep == 'login' %}aria-current="page"{% endif %}>Log in</a>
+        <a class="btn btn-saffron btn-sm" href="{{ url_for('register') }}">Register</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+{% if user and user.role in ('admin','staff') and emg_counts and emg_counts.urgent and request.endpoint != 'emergency_admin' %}
+<div class="emg-banner" role="alert" style="margin-top:2.6rem"><div class="container row between"><span><strong>URGENT:</strong> {{ emg_counts.urgent }} emergency request{{ 's' if emg_counts.urgent != 1 }} need{{ '' if emg_counts.urgent != 1 else 's' }} attention.</span><a class="btn btn-sm btn-saffron" href="{{ url_for('emergency_admin') }}">Open</a></div></div>
+{% endif %}
+{% if demo_banner %}
+<div class="container" style="margin-top:2.6rem"><div class="sim-banner demo-banner" role="status"><strong>DEMO DATA is loaded.</strong> Records marked (DEMO), and the live crowd, queue, emergency, feedback and booking figures on this page, include seeded demonstration data. It is not real temple attendance.</div></div>
+{% endif %}
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+  {% if msgs %}
+  <div class="container flashes" role="status">
+    {% for cat, m in msgs %}
+    <div class="flash flash-{{ cat }}"><span>{{ m }}</span><button type="button" aria-label="Dismiss" data-dismiss>&times;</button></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="container cols">
+    <div>
+      <h3>About this project</h3>
+      <p>DevaDarshan is a student mini-project. It is not run by, or affiliated with, Sri Banashankari Amma Temple or the Government of Karnataka.
+         Payments in this app are <strong>simulated demonstrations</strong> and no real money moves. The darshan demo amount is not a temple fee. Seva prices follow the temple's published list.</p>
+    </div>
+    <div>
+      <h3>About the data</h3>
+      <p>No official live crowd data is available. Crowd levels are estimates from this system's own rules, bookings and check-ins.
+         Temple hours, seva prices and festival dates come from public listings and can change, so please confirm with the temple.</p>
+    </div>
+  </div>
+</footer>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

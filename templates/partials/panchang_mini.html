@@ -1,0 +1,7 @@
+<section class="card pc-mini" data-panchang-mini data-date="{{ sel.isoformat() }}" aria-live="polite" style="margin-bottom:1rem">
+  <div class="row between">
+    <h3 style="margin:0">Panchang for {{ sel|fmt_date }}</h3>
+    <a class="small" href="{{ url_for('panchang_page', date=sel.isoformat()) }}">Full Panchang</a>
+  </div>
+  <div data-pc="body"><p class="muted small" style="margin:.5rem 0 0">Loading Panchang for Bengaluru...</p></div>
+</section>

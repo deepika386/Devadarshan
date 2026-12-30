@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Live crowd{% endblock %}
+{% block content %}
+<div class="container page-head">
+  <h1>Live crowd</h1>
+  <p>How busy each part of the temple is right now, from ticket scans at the checkpoints. The page updates by itself every few seconds.</p>
+</div>
+<div class="container section" style="padding-top:.5rem">
+  {% set staff_view = false %}
+  {% include "partials/zone_board.html" %}
+  <p class="small muted" style="margin-top:1rem">For later in the day or another date, see the <a href="{{ url_for('forecast') }}">crowd forecast</a>.</p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/zones.js') }}"></script>{% endblock %}

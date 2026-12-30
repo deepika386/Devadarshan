@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Emergency assistance{% endblock %}
+{% block content %}
+<div class="container page-head">
+  <div class="row between"><h1>Emergency assistance</h1><a class="btn btn-ghost" href="{{ url_for('dashboard') }}">My bookings</a></div>
+  <p>Ask temple staff for medical, elderly, lost child or general help. <strong>If anyone is in immediate danger, call {{ w.number }}.</strong></p>
+</div>
+<div class="container section" style="padding-top:.5rem">
+  {% include "partials/emergency_panel.html" %}
+  <h2 style="margin-top:2rem">Your requests</h2>
+  {% if reqs %}
+  <div class="grid g2">
+    {% for r in reqs %}
+    <article class="card">
+      <div class="row between"><h3 style="margin:0">{{ r.kind_label }} <span class="muted small">#{{ r.id }}</span></h3><span class="pill pill-emg-{{ r.status|lower }}">{{ r.status }}</span></div>
+      <p class="small" style="margin:.4rem 0">
+        Raised {{ r.created_at|fmt_dt }}
+        {% if r.booking_id %}&middot; Booking #{{ r.booking_id }}{% endif %}
+        &middot; Zone: {{ r.zone_name or 'not known' }}
+        {% if r.location_note %}<br>You said: {{ r.location_note }}{% endif %}
+        {% if r.note %}<br>Details: {{ r.note }}{% endif %}
+        {% if r.assignee %}<br>Helping you: <strong>{{ r.assignee }}</strong>{% endif %}
+        {% if r.resolution_note %}<br>Outcome: {{ r.resolution_note }}{% endif %}
+      </p>
+      <ol class="small emg-timeline">
+        {% for ev in events.get(r.id, []) %}<li><strong>{{ ev.status }}</strong> {{ ev.created_at|fmt_dt }}{% if ev.note %}: {{ ev.note }}{% endif %}</li>{% endfor %}
+      </ol>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<p class="muted">You have not raised any requests.</p>{% endif %}
+</div>
+{% endblock %}

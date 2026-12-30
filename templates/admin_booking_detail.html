@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Booking #{{ b.id }}{% endblock %}
+{% block content %}
+<div class="container page-head">
+  <div class="row between"><h1>Booking #{{ b.id }} <span class="pill pill-{{ b.shown }}">{{ d.label }}</span></h1>
+    <div class="row"><a class="btn btn-ghost" href="{{ url_for('admin_bookings') }}">All bookings</a><a class="btn btn-ghost" href="{{ url_for('admin_dashboard') }}">Admin dashboard</a></div></div>
+  {% if b.is_demo %}<p><span class="src-tag demo-tag">DEMO DATA</span> This booking belongs to a seeded demonstration account, not a real devotee.</p>{% endif %}
+</div>
+<div class="container section" style="padding-top:.5rem">
+  <div class="grid g2" style="align-items:start">
+    <div class="card"><h3>Devotee</h3>
+      <p style="margin:.2rem 0"><b>{{ b.name }}</b></p>
+      <p class="small" style="margin:.2rem 0">{{ b.email }}{% if b.phone %}<br>{{ b.phone }}{% endif %}</p>
+      <h3 style="margin-top:1rem">Darshan</h3>
+      <p class="small" style="margin:.2rem 0">{{ b.slot_date|fmt_date }}<br>{{ b.start_time|fmt_time }} to {{ b.end_time|fmt_time }}<br>
+        {{ b.visitors }} devotee{{ 's' if b.visitors != 1 }}{% if b.annaprasadam %}, Annaprasadam selected{% endif %}</p>
+      <p class="small muted" style="margin:.2rem 0">Slot occupancy now: {{ d.slot_used }} of {{ b.capacity }} places taken (confirmed and pending bookings).</p>
+      <h3 style="margin-top:1rem">Visit progress</h3>
+      <p class="small" style="margin:.2rem 0"><b>{{ d.progress.label }}</b></p>
+      <ul class="small" style="margin:.2rem 0;padding-left:1.1rem">{% for s in d.progress.steps %}<li>{{ s.name }}: {{ s.state }}{% if s.at %} ({{ s.at|fmt_dt }}){% endif %}</li>{% endfor %}</ul>
+    </div>
+    <div class="card"><h3>Payment</h3>
+      {% if b.pay_status %}
+      <p class="small" style="margin:.2rem 0">Status: <span class="pill pill-{{ b.pay_status }}">{{ 'refunded (demo)' if b.pay_status == 'refunded_demo' else b.pay_status }}</span><br>
+        Amount: Rs {{ b.amount_inr }}<br>Transaction ID: {{ b.txn_ref or 'not paid yet' }}{% if b.paid_at %}<br>Paid: {{ b.paid_at|fmt_dt }}{% endif %}</p>
+      <p class="small muted" style="margin:.2rem 0">Demonstration payment: no real money was charged.</p>
+      {% else %}<p class="muted small">No payment record.</p>{% endif %}
+      <h3 style="margin-top:1rem">Booking QR</h3>
+      {% if b.status in ('confirmed','pending_payment') %}
+      <div class="bk-qr">{{ qr|safe }}</div>
+      <p class="small muted" style="margin:.3rem 0 0;word-break:break-all">QR content: {{ qr_text }}</p>
+      {% else %}<p class="small muted">The QR ticket is not valid because the booking is {{ d.label|lower }}.</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:1.2rem;align-items:start">
+    <div class="card"><h3>Booking history</h3>
+      <ul class="nt-list compact">{% for at, title, note, who in d.history %}
+        <li class="nt"><b>{{ title }}</b>{% if who %} <span class="small muted">by {{ who }}</span>{% endif %}<br><span class="small muted">{{ at|fmt_dt if at else '' }}</span>{% if note %}<br><span class="small">{{ note }}</span>{% endif %}</li>
+      {% endfor %}</ul></div>
+    <div class="card"><h3>Cancel this booking</h3>
+      {% if d.cancel_problem %}<p class="small muted">{{ d.cancel_problem }}</p>
+      {% else %}
+      <p class="small">Cancelling returns {{ b.visitors }} place{{ 's' if b.visitors != 1 }} to the slot, offers them to the waiting list, marks a paid demo payment as refunded and tells the devotee.</p>
+      <form method="post" action="{{ url_for('admin_booking_cancel', booking_id=b.id) }}" onsubmit="return confirm('Cancel booking #{{ b.id }}? This cannot be undone.')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>Reason (shown to the devotee)<input type="text" name="reason" required minlength="3" maxlength="200" placeholder="e.g. Slot closed for a temple ritual"></label>
+        <button class="btn" type="submit" style="margin-top:.6rem">Cancel booking</button>
+      </form>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Forecast accuracy{% endblock %}
+{% block content %}
+<div class="container page-head">
+  <div class="row between"><h1>Forecast accuracy</h1><a class="btn btn-ghost" href="{{ url_for('forecast') }}">Crowd forecast</a></div>
+  <p>How the machine-learning footfall forecast compares with the visitors actually checked in at the Main Entrance. Simulated records are always labelled.</p>
+</div>
+<div class="container section" style="padding-top:.5rem" id="fcPage" data-api="{{ url_for('api_forecast_accuracy') }}" data-source="{{ source }}" data-lead="{{ lead }}">
+  <noscript><p class="notice">This page needs JavaScript for its charts.</p></noscript>
+  <div id="fcBanner"></div>
+  <nav class="tabs" aria-label="Which records">
+    <a href="{{ url_for('forecast_accuracy_page', source='actual', lead=lead) }}" data-tab="actual">Actual records</a>
+    <a href="{{ url_for('forecast_accuracy_page', source='simulated', lead=lead) }}" data-tab="simulated">Simulated demo records</a>
+  </nav>
+  <nav class="tabs" aria-label="How far ahead">
+    {% for l, t in [(1, '1 day ahead'), (3, '3 days ahead'), (7, '7 days ahead')] %}
+    <a href="{{ url_for('forecast_accuracy_page', source=source, lead=l) }}" {% if l == lead %}aria-current="page"{% endif %}>{{ t }}</a>{% endfor %}
+  </nav>
+  <div class="grid g4" id="fcKpis"></div>
+  <p class="small muted" id="fcKpiNote"></p>
+
+  <div class="grid g2" style="margin-top:1.2rem;align-items:start">
+    <section class="card"><h3>Predicted vs actual, daily</h3><div class="fc-chart" id="chDaily"></div>
+      <p class="fc-legend"><span><i style="border-color:var(--maroon-700)"></i>Actual</span><span><i style="border-color:var(--saffron);border-top-style:dashed"></i>Predicted</span></p></section>
+    <section class="card"><h3>Accuracy by week</h3><div class="fc-chart" id="chWeekly"></div>
+      <p class="small muted" style="margin:.4rem 0 0">Accuracy = 100% minus the average percentage error.</p></section>
+  </div>
+
+  <h2 style="margin-top:1.8rem">Daily comparison</h2>
+  <div class="table-wrap"><table><thead><tr><th>Date</th><th>Source</th><th>Predicted</th><th>Actual</th><th>Exits scanned</th><th>Error</th><th>Error %</th><th>Crowd (pred / actual)</th></tr></thead><tbody id="tbDaily"></tbody></table></div>
+  <h2 style="margin-top:1.8rem">Weekly comparison</h2>
+  <div class="table-wrap"><table><thead><tr><th>Week starting</th><th>Days</th><th>Predicted</th><th>Actual</th><th>Error</th><th>Error %</th><th>Daily MAE</th><th>Accuracy</th></tr></thead><tbody id="tbWeekly"></tbody></table></div>
+  <h2 style="margin-top:1.8rem">Monthly comparison</h2>
+  <div class="table-wrap"><table><thead><tr><th>Month</th><th>Days</th><th>Predicted</th><th>Actual</th><th>Error</th><th>Error %</th><th>Daily MAE</th><th>Accuracy</th></tr></thead><tbody id="tbMonthly"></tbody></table></div>
+
+  <h2 style="margin-top:1.8rem">Factors influencing the forecast</h2>
+  <div class="grid g2" style="align-items:start">
+    <section class="card"><h3>How much each factor group moves a typical forecast</h3><div class="fc-chart" id="chFactors"></div>
+      <p class="small muted" style="margin:.4rem 0 0">Average visitors added or removed per day. Bookings count only against the usual booking pace.</p></section>
+    <section class="card"><h3>Effect of each input (visitors per day)</h3><div class="table-wrap" style="border:0"><table><tbody id="tbFactors"></tbody></table></div></section>
+  </div>
+  <div class="card" style="margin-top:1.2rem" id="fcModel"></div>
+
+  {% if is_admin %}
+  <section class="card" style="margin-top:1.2rem"><h3>Demonstration data (admin)</h3>
+    <p class="small muted">Loads 60 SIMULATED days with simulated forecasts so this dashboard can be shown before real attendance exists. They are produced by the same generator the model's simulated training data comes from, so the accuracy shown is flattering and says nothing about real temple behaviour. They never mix with real records and can be removed.</p>
+    <form method="post" action="{{ url_for('forecast_simulated') }}" class="row">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn-ghost btn-sm" name="action" value="load" type="submit">Load simulated demo history</button>
+      <button class="btn btn-danger btn-sm" name="action" value="remove" type="submit">Remove simulated records</button>
+    </form></section>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/forecast.js') }}"></script>{% endblock %}

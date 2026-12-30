@@ -1,0 +1,48 @@
+{# Emergency assistance option for the devotee dashboard. Uses emergency_widget() from safety_routes.py #}
+{% set w = emergency_widget() %}
+<section class="card emg-panel" id="emergency" aria-labelledby="emgTitle">
+  <div class="row between">
+    <h2 id="emgTitle" style="margin:0">Need help in the temple?</h2>
+    <a class="small" href="{{ url_for('emergency_page') }}">Request history</a>
+  </div>
+  <p class="small muted" style="margin:.3rem 0 .8rem">Ask temple staff for help. This is a demonstration service and does not call an ambulance or the police.
+     <strong>If anyone is in immediate danger, call {{ w.number }}.</strong></p>
+  {% if w.open %}
+  <div class="emg-open">
+    {% for r in w.open %}
+    <div class="zb-alert {{ 'zb-alert-full' if r.status == 'PENDING' else 'zb-alert-approaching' }}">
+      <strong>{{ r.kind_label }} (#{{ r.id }})</strong>: <span class="pill pill-emg-{{ r.status|lower }}">{{ r.status }}</span>
+      {% if r.assignee %}&middot; {{ r.assignee }} is helping{% endif %}
+      <span class="small muted">&middot; raised {{ r.created_at|fmt_dt }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <form method="post" action="{{ url_for('emergency_request') }}" class="emg-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <fieldset class="emg-kinds">
+      <legend class="small"><strong>What do you need?</strong></legend>
+      {% for key, k in w.kinds.items() %}
+      <label class="emg-kind emg-{{ key }}">
+        <input type="radio" name="kind" value="{{ key }}" required>
+        <span><b>{{ k[0] }}</b><small>{{ k[2] }}</small></span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <div class="grid g2">
+      <div class="field"><label for="emgBooking">Booking</label>
+        <select id="emgBooking" name="booking_id">
+          <option value="">{{ 'Detect automatically' if w.booking else 'None / not sure' }}{% if w.booking %} (booking #{{ w.booking.id }}){% endif %}</option>
+          {% for b in w.bookings %}<option value="{{ b.id }}">#{{ b.id }}: {{ b.slot_date|fmt_short_date }}, {{ b.start_time|fmt_time }}</option>{% endfor %}
+        </select>
+        <div class="hint">Current zone:
+          {% if w.zone %}<strong>{{ w.zone }}</strong> (from your last QR scan){% else %}not known (you have not been scanned in, so tell us where you are below){% endif %}</div>
+      </div>
+      <div class="field"><label for="emgLoc">Where are you? (optional)</label>
+        <input type="text" id="emgLoc" name="location_note" maxlength="200" placeholder="e.g. near the main gate, by the flower stalls"></div>
+    </div>
+    <div class="field"><label for="emgNote">Details</label>
+      <textarea id="emgNote" name="note" rows="2" maxlength="500" placeholder="What is happening? For a lost child: name, age, clothing."></textarea></div>
+    <button class="btn btn-danger" type="submit">Request assistance</button>
+  </form>
+</section>

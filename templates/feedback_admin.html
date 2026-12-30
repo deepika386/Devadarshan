@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Feedback analytics{% endblock %}
+{% block content %}
+<div class="container page-head">
+  <div class="row between"><h1>Feedback analytics</h1><a class="btn btn-ghost" href="{{ url_for('admin_dashboard') }}">Admin dashboard</a></div>
+  <p>Built only from ratings devotees submitted after their darshan. Nothing here is estimated.</p>
+</div>
+<div class="container section" style="padding-top:.5rem">
+  {% macro avg(v) %}{{ '%.2f'|format(v) if v is not none else 'n/a' }}{% endmacro %}
+  <div class="grid g4">
+    <div class="card stat"><b>{{ a.total }}</b><span>ratings received</span></div>
+    <div class="card stat"><b>{{ avg(a.average) }}</b><span>average overall (of 5)</span></div>
+    <div class="card stat"><b>{{ (a.satisfied_pct ~ '%') if a.satisfied_pct is not none else 'n/a' }}</b><span>rated 4 or 5</span></div>
+    <div class="card stat"><b>{{ (a.response_pct ~ '%') if a.response_pct is not none else 'n/a' }}</b><span>of finished visits rated ({{ a.total }} of {{ a.finished_visits }})</span></div>
+    <div class="card stat"><b>{{ avg(a.queue_avg) }}</b><span>queue and waiting time</span></div>
+    <div class="card stat"><b>{{ avg(a.facilities_avg) }}</b><span>facilities and cleanliness</span></div>
+    <div class="card stat"><b>{{ a.unhappy }}</b><span>low ratings (1 or 2)</span></div>
+    <div class="card stat"><b>{{ a.recent_n }}</b><span>ratings in last {{ a.days }} days (avg {{ avg(a.recent_avg) }})</span></div>
+  </div>
+  {% if not a.total %}<div class="notice" style="margin-top:1.4rem">No feedback has been submitted yet. Devotees are asked to rate their visit after they leave the temple.</div>{% else %}
+  <div class="grid g2" style="margin-top:2rem">
+    <div class="card"><h2>Rating distribution</h2>
+      {% for i in [5,4,3,2,1] %}
+      <div class="bar-row"><span>{{ i }} star{{ 's' if i != 1 }}</span><div class="fb-bar"><i style="width:{{ (a.distribution[i] / a.max_dist * 100)|round }}%"></i></div><b>{{ a.distribution[i] }}</b></div>
+      {% endfor %}
+    </div>
+    <div class="card"><h2>By time slot</h2>
+      <table><thead><tr><th>Slot</th><th>Ratings</th><th>Overall</th><th>Queue</th></tr></thead><tbody>
+      {% for s in a.by_slot %}<tr><td>{{ s.start_time|fmt_time }} to {{ s.end_time|fmt_time }}</td><td>{{ s.n }}</td><td>{{ avg(s.avg) }}</td><td>{{ avg(s.q) }}</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+  </div>
+  <h2 style="margin-top:2rem">Daily trend (last {{ a.days }} days)</h2>
+  <div class="table-wrap"><table><thead><tr><th>Day</th><th>Ratings</th><th>Average overall</th></tr></thead><tbody>
+    {% for d in a.by_day %}<tr><td>{{ d.day|fmt_date }}</td><td>{{ d.n }}</td><td>{{ avg(d.avg) }}</td></tr>{% else %}<tr><td colspan="3" class="muted">No ratings in this period.</td></tr>{% endfor %}
+  </tbody></table></div>
+  <div class="grid g2" style="margin-top:2rem">
+    <div><h2>Needs attention (1 or 2 stars)</h2>
+      {% for f in a.low %}<div class="card" style="margin-bottom:.8rem"><strong>{{ f.rating }}/5</strong> &middot; {{ f.name }} &middot; {{ f.slot_date|fmt_short_date }} {{ f.start_time|fmt_time }}{% if f.comment %}<br><span class="small">&ldquo;{{ f.comment }}&rdquo;</span>{% endif %}</div>
+      {% else %}<p class="muted">None.</p>{% endfor %}</div>
+    <div><h2>Latest comments</h2>
+      {% for f in a.comments %}<div class="card" style="margin-bottom:.8rem"><strong>{{ f.rating }}/5</strong> &middot; {{ f.name }} &middot; {{ f.created_at|fmt_dt }}<br><span class="small">&ldquo;{{ f.comment }}&rdquo;</span></div>
+      {% else %}<p class="muted">No comments yet.</p>{% endfor %}</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

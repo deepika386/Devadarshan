@@ -1,0 +1,8 @@
+{# Urgent emergency alerts for the admin dashboard. emg_counts comes from the context processor in safety_routes.py #}
+{% if emg_counts is defined %}
+<div class="emg-strip {{ 'emg-strip-urgent' if emg_counts.urgent }}">
+  <div><strong>Emergency requests:</strong> {{ emg_counts.pending }} pending, {{ emg_counts.assigned }} assigned
+    {% if emg_counts.urgent %}<span class="pill pill-emg-pending">{{ emg_counts.urgent }} URGENT</span>{% endif %}</div>
+  <a class="btn btn-sm {{ 'btn-danger' if emg_counts.urgent else 'btn-ghost' }}" href="{{ url_for('emergency_admin') }}">Open emergency requests</a>
+</div>
+{% endif %}
